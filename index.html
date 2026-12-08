@@ -274,13 +274,14 @@
       <h3 style="margin-top:20px">⚡ Vuestros poderes (1 uso por partida cada uno)</h3>
       <p class="lead">En tu turno del ritual, además de tu carta, puedes activar <strong style="color:var(--ink)">un</strong> poder. Gastarlo pronto o guardarlo para el momento clave… esa es la decisión.</p>
       <div class="powers">
-        <div class="power"><div class="ic">🔦</div><div><strong>Linterna espía</strong><p>Al acabar el ritual, la tablet te pasará en secreto y te chivará la carta que jugó otro jugador al azar. Ojo: una Luz no garantiza que sea inocente… el poseído también disimula.</p></div></div>
+        <div class="power"><div class="ic">🔦</div><div><strong>Linterna espía</strong><p>Al acabar el ritual, eliges a qué jugador espiar y la tablet te chiva en secreto la carta que jugó ese jugador. Ojo: una Luz no garantiza que sea inocente… el poseído también disimula.</p></div></div>
         <div class="power"><div class="ic">🧿</div><div><strong>Amuleto protector</strong><p>Si en la próxima expulsión eres el más votado, el amuleto te salva y esa noche no sale nadie. Perfecto si sospechas que van a por ti.</p></div></div>
         <div class="power"><div class="ic">👻</div><div><strong>Falsa Luz (solo el poseído)</strong><p>Una carta tramposa: al revelarse parece Luz, pero sabotea el ritual igual que una Sombra. El ritual fracasa «sin sombras» y todos se vuelven locos.</p></div></div>
         <div class="power"><div class="ic">👥</div><div><strong>Modo trío (3 jugadores)</strong><p>¿Sois solo 3? Ya nadie tiene que hacer de dos jugadores: partida rápida de 2 cazadores contra 1 poseído, sin ventaja para nadie.</p></div></div>
       </div>
       <div class="hint">🏆 <strong>Victoria:</strong> los cazadores ganan si completan 3 rituales o expulsan a todos los poseídos. El espíritu gana si sabotea 3 rituales o se queda a solas con un solo cazador.</div>
       <div class="hint" style="margin-top:16px">📲 <strong>Nuevo · Modo con móviles:</strong> la tablet se queda en el centro de la mesa como tablero. Crea la sala, enseña el código y cada jugador se une desde su propio móvil: allí ve su rol y sus cartas en privado, usa sus poderes y vota sin que nadie cotillee. Necesitáis internet en la tablet y en los móviles.</div>
+      <div class="hint" style="margin-top:16px">🎙️ <strong>Nuevo · Narrador de terror:</strong> una voz grave anuncia en voz alta los rituales, los sabotajes, las expulsiones y el final de la partida desde la tablet. Nunca desvela roles secretos. Puedes silenciarla con el botón <strong>«Voz»</strong>, abajo a la derecha.</div>
       <div class="btnrow">
         <button class="btn green" id="btn-host-create">📲 Crear partida con móviles (tablet = tablero)</button>
         <button class="btn" id="btn-start">🕯️ Empezar pasándoos la tablet</button>
@@ -380,6 +381,16 @@
       <div class="btnrow">
         <button class="btn" id="btn-mr-next">Continuar →</button>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= SPY TARGET (linterna: elegir a quién espiar) ================= -->
+  <section class="screen" id="screen-spy-pick">
+    <div class="panel">
+      <span class="big-emoji center" style="text-align:center">🔦</span>
+      <h2 class="center">¿A quién espías?</h2>
+      <p class="lead center">Tu linterna está encendida, <strong id="spy-pick-name" style="color:var(--ink)"></strong>. Elige al jugador cuya carta de este ritual quieres ver en secreto. Piensa bien a quién sospechas…</p>
+      <div class="vote-grid" id="spy-targets"></div>
     </div>
   </section>
 
@@ -499,6 +510,7 @@
   </section>
 
   <div class="sound-bar">
+    <button class="music-btn" id="btn-voice" aria-label="Activar o silenciar la voz del narrador de terror"><span id="voice-icon">🎙️</span><span>Voz</span></button>
     <button class="music-btn" id="btn-sfx" aria-label="Activar o silenciar los efectos de sonido"><span id="sfx-icon">🔊</span><span>Efectos</span></button>
     <button class="music-btn" id="btn-music" aria-label="Activar o silenciar la música de terror"><span id="music-icon">🎵</span><span>Música</span><span class="eq" aria-hidden="true"><span></span><span></span><span></span></span></button>
   </div>
@@ -654,6 +666,7 @@
     for (var k=0;k<np;k++) G.players[idx[k]].role = "poseido";
     G.passList = G.players.slice();
     G.passIdx = 0;
+    narrate("La casa ha despertado… Los roles han sido repartidos en secreto. Uno de vosotros… ya no es quien era.");
     nextRolePass();
   }
   function nextRolePass(){
@@ -694,6 +707,7 @@
     $("ritual-emoji").textContent = r.emoji;
     $("ritual-name").textContent = r.name;
     $("ritual-desc").textContent = r.desc;
+    narrate("Ronda " + G.round + ". " + r.name + ". Que comience el ritual…");
     show("screen-round");
   }
   $("btn-start-mission").addEventListener("click", function(){
@@ -718,7 +732,7 @@
     /* Poderes de un solo uso: linterna y amuleto */
     var pbox = $("mission-powers");
     pbox.innerHTML =
-      '<button class="power-toggle" data-power="linterna"' + (p.linterna ? "" : " disabled") + '><span class="ic">🔦</span><span><span class="pt">Linterna espía' + (p.linterna ? "" : " · ya usada") + '</span><span class="pd">Al acabar el ritual, verás en secreto la carta de otro jugador al azar.</span></span></button>' +
+      '<button class="power-toggle" data-power="linterna"' + (p.linterna ? "" : " disabled") + '><span class="ic">🔦</span><span><span class="pt">Linterna espía' + (p.linterna ? "" : " · ya usada") + '</span><span class="pd">Al acabar el ritual, elegirás a qué jugador espiar y verás en secreto la carta que jugó.</span></span></button>' +
       '<button class="power-toggle" data-power="amuleto"' + (p.amuleto ? "" : " disabled") + '><span class="ic">🧿</span><span><span class="pt">Amuleto protector' + (p.amuleto ? "" : " · ya usado") + '</span><span class="pd">Si en la próxima expulsión eres el más votado, te salva y no sale nadie.</span></span></button>';
     pbox.querySelectorAll("[data-power]").forEach(function(b){
       b.addEventListener("click", function(){
@@ -771,15 +785,13 @@
     var success = (shadows + falsas) === 0;
     if (success) G.won++; else G.sabotaged++;
 
-    /* Cola de espías: cada linterna activada genera una pista privada */
+    /* Cola de espías: cada linterna activada dará una pista privada,
+       y el espía elegirá a qué jugador mirar (ya no es al azar) */
     G.spyQueue = [];
     raw.forEach(function(v){
       if (v.power === "linterna"){
         var others = raw.filter(function(x){ return x.player !== v.player; });
-        if (others.length){
-          var t = others[Math.floor(Math.random() * others.length)];
-          G.spyQueue.push({ spy: v.player, target: t.player, card: t.card, power: t.power });
-        }
+        if (others.length) G.spyQueue.push({ spy: v.player });
       }
     });
     G.spyIdx = 0;
@@ -788,6 +800,11 @@
     var display = shuffle(raw.map(function(v){ return v.card === "falsa" ? "luz" : v.card; }));
     $("mr-title").textContent = success ? "¡Ritual completado! 🕯️" : "¡El ritual ha fracasado! 🌑";
     $("mr-title").className = "result-title " + (success ? "ok" : "bad");
+    narrate(success
+      ? "El ritual ha triunfado. Todas las velas arden… por ahora."
+      : (falsas > 0 && shadows === 0)
+        ? "El ritual ha fracasado… y no hay ni una sola sombra a la vista. Alguien ha jugado la Falsa Luz."
+        : "El ritual ha fracasado. " + shadows + (shadows === 1 ? " sombra" : " sombras") + " entre las cartas. El poseído ha actuado.");
     sfxPlay(success ? "success" : (falsas > 0 && shadows === 0 ? "ghost" : "fail"));
     if (success){
       $("mr-text").innerHTML = "Todas las cartas han sido de Luz. La casa brilla… pero el poseído sigue entre vosotros, esperando su momento.";
@@ -821,10 +838,26 @@
   function nextSpyPass(){
     if (G.spyIdx >= G.spyQueue.length){ proceedAfterMission(); return; }
     var q = G.spyQueue[G.spyIdx];
-    passTo(q.spy, "Pista de linterna · Pasa la tablet a…", "Tu linterna ha visto algo en el ritual. Esta pista es solo para ti.", "Soy " + q.spy.name + " · Ver mi pista", showSpyClue);
+    passTo(q.spy, "Linterna espía · Pasa la tablet a…", "Tu linterna está encendida: podrás elegir a qué jugador espiar. Esto es solo para ti.", "Soy " + q.spy.name + " · Elegir a quién espiar", showSpyPick);
+  }
+  function showSpyPick(){
+    var q = G.spyQueue[G.spyIdx];
+    $("spy-pick-name").textContent = q.spy.name;
+    var box = $("spy-targets"); box.innerHTML = "";
+    G.missionVotes.filter(function(v){ return v.player !== q.spy; }).forEach(function(v){
+      var b = document.createElement("button");
+      b.className = "vote-btn"; b.textContent = "🔦 Espiar a " + v.player.name;
+      b.addEventListener("click", function(){
+        G.spyPick = { target: v.player, card: v.card, power: v.power };
+        sfxPlay("blip");
+        showSpyClue();
+      });
+      box.appendChild(b);
+    });
+    show("screen-spy-pick");
   }
   function showSpyClue(){
-    var q = G.spyQueue[G.spyIdx];
+    var q = G.spyPick;
     var cardTxt = q.card === "sombra" ? "<strong style='color:#ff9db1'>una carta de SOMBRA 🌑</strong>"
       : q.card === "falsa" ? "<strong style='color:#a9f7cd'>su Falsa Luz 👻 (parecía Luz, pero saboteaba)</strong>"
       : "<strong style='color:#ffd88a'>una carta de Luz 🕯️</strong>";
@@ -845,7 +878,7 @@
     var m = Math.floor(timerLeft / 60), s = timerLeft % 60;
     $("timer-display").textContent = m + ":" + (s < 10 ? "0" : "") + s;
   }
-  function showDiscuss(){ timerLeft = 60; paintTimer(); stopTimer(); show("screen-discuss"); }
+  function showDiscuss(){ timerLeft = 60; paintTimer(); stopTimer(); narrate("Alguien ha saboteado el ritual. Es hora de discutir… ¿quién de vosotros miente?"); show("screen-discuss"); }
   $("btn-timer").addEventListener("click", function(){
     if (timerId){ stopTimer(); return; }
     $("btn-timer").textContent = "⏸ Pausar";
@@ -923,6 +956,15 @@
     }
     var btn = $("btn-exp-next");
     btn.textContent = checkEnd() ? "Ver el final de la partida →" : "Siguiente ronda →";
+    narrate(tie
+      ? "Empate. El espíritu se ríe desde las paredes… esta noche nadie sale de la casa."
+      : savedByAmulet
+        ? "El amuleto ha brillado y ha salvado a " + expelled.name + ". Nadie sale de la casa… esta noche."
+        : (expelled && expelled.role === "poseido")
+          ? "¡Habéis dado con el espíritu! " + expelled.name + " era el poseído."
+          : expelled
+            ? expelled.name + " era inocente. La puerta se cierra tras él… y el poseído sigue dentro."
+            : "Nadie sale de la casa.");
     sfxPlay(tie ? "ghost" : savedByAmulet ? "amulet" : (expelled && expelled.role === "poseido") ? "caught" : "door");
     show("screen-expulsion");
   }
@@ -944,6 +986,9 @@
   function showGameOver(){
     stopTimer();
     var win = huntersWin();
+    narrate(win
+      ? "La casa está a salvo. La luz ha vencido a las sombras… El poseído era " + G.players.filter(function(p){ return p.role === "poseido"; }).map(function(p){ return p.name; }).join(" y ") + "."
+      : "El espíritu se ha quedado con la casa. La oscuridad ha ganado… El poseído era " + G.players.filter(function(p){ return p.role === "poseido"; }).map(function(p){ return p.name; }).join(" y ") + ", y estaba sentado entre vosotros.");
     sfxPlay(win ? "win" : "lose");
     var img = $("over-img"), title = $("over-title"), text = $("over-text");
     var possessedNames = G.players.filter(function(p){ return p.role === "poseido"; }).map(function(p){ return p.name; }).join(" y ");
@@ -980,6 +1025,53 @@
     names.forEach(function(n, i){ var el = $("name-" + i); if (el) el.value = n; });
     show("screen-setup");
   });
+
+  /* ---------- Narrador de terror (voz del dispositivo, sin archivos) ----------
+     Usa la síntesis de voz del propio dispositivo en español, con el tono
+     bajado al mínimo y ritmo lento para que suene grave y solemne.
+     Solo narra momentos públicos de la partida: jamás roles ni pistas
+     secretas, así que puede sonar en la tablet con todo el mundo delante. */
+  var Narrator = { on: true };
+  function narratorVoice(){
+    if (!("speechSynthesis" in window)) return null;
+    try {
+      var vs = window.speechSynthesis.getVoices() || [];
+      var es = vs.filter(function(v){ return /^es([-_]|$)/i.test(v.lang || ""); });
+      var pool = es.length ? es : vs;
+      if (!pool.length) return null;
+      /* Si el dispositivo ofrece una voz masculina en español, suena más grave */
+      var male = pool.filter(function(v){ return /jorge|diego|carlos|pablo|juan|miguel|raul|raúl|masculin|\bmale\b|\bhombre\b/i.test(v.name || ""); });
+      return male[0] || pool[0];
+    } catch(e){ return null; }
+  }
+  function narrate(text){
+    if (!Narrator.on || !text || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      var v = narratorVoice();
+      if (v){ u.voice = v; u.lang = v.lang; } else { u.lang = "es-ES"; }
+      u.pitch = 0;      /* lo más grave que permite el dispositivo */
+      u.rate = 0.82;    /* lento y solemne */
+      u.volume = 1;
+      window.speechSynthesis.speak(u);
+    } catch(e){ /* sin voz disponible: el juego sigue igual */ }
+  }
+  /* Compartido con el segundo script (anfitrión del modo con móviles) */
+  window.NARRATOR = { speak: narrate };
+  function voiceBtnPaint(){
+    $("voice-icon").textContent = Narrator.on ? "🎙️" : "🔇";
+    $("btn-voice").classList.toggle("muted", !Narrator.on);
+  }
+  $("btn-voice").addEventListener("click", function(){
+    Narrator.on = !Narrator.on;
+    if (!Narrator.on && ("speechSynthesis" in window)){ try { window.speechSynthesis.cancel(); } catch(e){} }
+    if (Narrator.on) narrate("El narrador ha despertado… Que comience el ritual.");
+    voiceBtnPaint();
+  });
+  if ("speechSynthesis" in window){
+    try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function(){ narratorVoice(); }; } catch(e){}
+  }
 
   /* ---------- Efectos de sonido (Web Audio, sin archivos) ---------- */
   var SFX = { ctx:null, master:null, on:true };
@@ -1209,6 +1301,7 @@
   renderSetup();
   musicBtnPaint();
   sfxBtnPaint();
+  voiceBtnPaint();
 })();
 </script>
 
@@ -1227,6 +1320,9 @@
   }
   function goHome(){ showScreen("screen-home"); }
   function sfx(n){ try { if (window.SFX && window.SFX.play) window.SFX.play(n); } catch(e){} }
+  /* El narrador solo habla desde la tablet (anfitrión): momentos públicos.
+     En los móviles de los jugadores nunca se llama a narr(). */
+  function narr(t){ try { if (window.NARRATOR && window.NARRATOR.speak) window.NARRATOR.speak(t); } catch(e){} }
 
   var RITUALS = [
     { emoji:"🕯️", name:"El círculo de velas", desc:"En el salón, trece velas forman un círculo perfecto. Si todas se encienden a la vez, la casa respira tranquila… una hora más." },
@@ -1371,6 +1467,8 @@
         if (H.pending[p.id]){ delete H.pending[p.id]; hostRefresh(); hostCheckPending(); }
       } else if (msg.type === "missionChoice"){
         hostHandleMissionChoice(p, msg);
+      } else if (msg.type === "clueChoice"){
+        hostHandleClueChoice(p, msg);
       } else if (msg.type === "vote"){
         hostHandleVote(p, msg);
       }
@@ -1431,6 +1529,7 @@
     for (var k = 0; k < np; k++) H.players[idx[k]].role = "poseido";
     H.phase = "roles";
     H.pending = {};
+    narr("La casa ha despertado… Los roles han sido repartidos en secreto. Uno de vosotros… ya no es quien era.");
     H.players.forEach(function(p){
       H.pending[p.id] = true;
       var others = H.players.filter(function(x){ return x.role === "poseido" && x !== p; }).map(function(x){ return x.name; });
@@ -1445,6 +1544,7 @@
     stopMpTimer();
     H.phase = "round";
     var r = RITUALS[(H.round - 1) % RITUALS.length];
+    narr("Ronda " + H.round + ". " + r.name + ". Que comience el ritual…");
     hostShow({ score: true, badge: "Ronda " + H.round + " de 5", emoji: r.emoji, title: r.name,
       body:'<p class="lead">' + esc(r.desc) + '</p><p class="lead">Cada jugador vivo recibirá el ritual <strong style="color:var(--ink)">en su móvil</strong> y aportará su carta en secreto, todos a la vez. Si todas son de Luz, el ritual triunfa.</p>',
       btnLabel:"Comenzar el ritual →", onMain: hostBeginMission, btn2Label:"Cerrar la sala", onSecond: closeHost });
@@ -1495,14 +1595,16 @@
     var success = (shadows + falsas) === 0;
     if (success) H.won++; else H.sabotaged++;
     sfx(success ? "success" : (falsas > 0 && shadows === 0 ? "ghost" : "fail"));
+    narr(success
+      ? "El ritual ha triunfado. Todas las velas arden… por ahora."
+      : (falsas > 0 && shadows === 0)
+        ? "El ritual ha fracasado… y no hay ni una sola sombra a la vista. Alguien ha jugado la Falsa Luz."
+        : "El ritual ha fracasado. " + shadows + (shadows === 1 ? " sombra" : " sombras") + " entre las cartas. El poseído ha actuado.");
     H.spyQueue = [];
     raw.forEach(function(v){
       if (v.power === "linterna"){
         var others = raw.filter(function(x){ return x.player !== v.player; });
-        if (others.length){
-          var t = others[Math.floor(Math.random() * others.length)];
-          H.spyQueue.push({ spy: v.player, target: t.player, card: t.card, power: t.power });
-        }
+        if (others.length) H.spyQueue.push({ spy: v.player, chosen: false });
       }
     });
     var display = shuffle(raw.map(function(v){ return v.card === "falsa" ? "luz" : v.card; }));
@@ -1535,10 +1637,12 @@
     H.pending = {};
     H.spyQueue.forEach(function(q){
       H.pending[q.spy.id] = true;
-      send(q.spy.conn, { type:"clue", target: q.target.name, card: q.card, power: q.power });
+      var cands = H.missionVotes.filter(function(v){ return v.player !== q.spy; })
+        .map(function(v){ return { id: v.player.id, name: v.player.name }; });
+      send(q.spy.conn, { type:"cluePick", candidates: cands });
     });
     hostShow({ score: true, emoji:"🔦", title:"Pistas de linterna",
-      body:'<p class="lead">Quien encendió su linterna está leyendo su pista <strong style="color:var(--ink)">en su móvil</strong>. Los demás, a esperar… y a vigilar caras.</p>',
+      body:'<p class="lead">Quien encendió su linterna está eligiendo <strong style="color:var(--ink)">a quién espiar</strong> en su móvil y leyendo su pista. Los demás, a esperar… y a vigilar caras.</p>',
       progress: rowsProgress(function(p){
         var isSpy = H.spyQueue.some(function(q){ return q.spy === p; });
         if (!isSpy) return "—";
@@ -1556,6 +1660,7 @@
   function hostDiscuss(){
     H.phase = "discuss";
     mpTimerLeft = 60;
+    narr("Alguien ha saboteado el ritual. Es hora de discutir… ¿quién de vosotros miente?");
     hostShow({ score: true, emoji:"🗣️👀", title:"¡A discutir!",
       body:'<p class="lead">Alguien ha metido una Sombra en el ritual. Hablad en voz alta: ¿quién actúa raro? ¿Quién se ríe demasiado? Tenéis 1 minuto antes de votar la expulsión desde vuestros móviles.</p><div class="timer" id="mp-timer">1:00</div>',
       btnLabel:"🗳️ Ir a votar la expulsión", onMain: hostBeginVote,
@@ -1596,6 +1701,17 @@
         return H.pending[p.id] ? "⏳ Pensando su voto…" : "✅ Ha votado";
       }),
       btn2Label:"Cerrar la sala", onSecond: closeHost });
+  }
+  function hostHandleClueChoice(p, msg){
+    if (!H || H.phase !== "spy" || !H.pending[p.id]) return;
+    var q = null;
+    H.spyQueue.forEach(function(x){ if (x.spy === p) q = x; });
+    if (!q || q.chosen) return;
+    var vote = null;
+    H.missionVotes.forEach(function(v){ if (v.player !== p && v.player.id === msg.targetId) vote = v; });
+    if (!vote) return;
+    q.chosen = true;
+    send(p.conn, { type:"clue", target: vote.player.name, card: vote.card, power: vote.power });
   }
   function hostHandleVote(p, msg){
     if (!H || H.phase !== "vote" || !H.pending[p.id]) return;
@@ -1649,6 +1765,15 @@
         send(p.conn, { type:"notice", emoji: emoji, title: title, text: "Mirad la tablet para ver el resultado completo de la votación." });
     });
     sfx(tie ? "ghost" : savedByAmulet ? "amulet" : (expelled && expelled.role === "poseido") ? "caught" : "door");
+    narr(tie
+      ? "Empate. El espíritu se ríe desde las paredes… esta noche nadie sale de la casa."
+      : savedByAmulet
+        ? "El amuleto ha brillado y ha salvado a " + expelled.name + ". Nadie sale de la casa… esta noche."
+        : (expelled && expelled.role === "poseido")
+          ? "¡Habéis dado con el espíritu! " + expelled.name + " era el poseído."
+          : expelled
+            ? expelled.name + " era inocente. La puerta se cierra tras él… y el poseído sigue dentro."
+            : "Nadie sale de la casa.");
     var ended = hCheckEnd();
     hostShow({ score: true, emoji: emoji, title: title,
       body:'<p class="lead">' + text + '</p><div class="tally" style="text-align:left">' + tally + '</div>',
@@ -1670,6 +1795,9 @@
     var win = H.endReason === "rituals" || H.endReason === "expelled";
     sfx(win ? "win" : "lose");
     var possessedNames = H.players.filter(function(p){ return p.role === "poseido"; }).map(function(p){ return p.name; }).join(" y ");
+    narr(win
+      ? "La casa está a salvo. La luz ha vencido a las sombras… El poseído era " + possessedNames + "."
+      : "El espíritu se ha quedado con la casa. La oscuridad ha ganado… El poseído era " + possessedNames + ", y estaba sentado entre vosotros.");
     var title = win ? "¡La casa está a salvo! 🏆" : "¡El espíritu gana! 👻";
     var text = (win
       ? (H.endReason === "rituals" ? "Habéis completado 3 rituales y la luz ha vencido a las sombras. " : "Habéis expulsado al espíritu de la casa. ")
@@ -1771,6 +1899,8 @@
       clientShowRole(msg);
     } else if (msg.type === "mission"){
       clientShowMission(msg);
+    } else if (msg.type === "cluePick"){
+      clientShowCluePick(msg);
     } else if (msg.type === "clue"){
       clientShowClue(msg);
     } else if (msg.type === "vote"){
@@ -1810,7 +1940,7 @@
     var possessed = msg.role === "poseido";
     var body = '<p class="lead">Ritual: <strong style="color:var(--ink)">' + esc(msg.ritual) + '</strong>. Si quieres, activa <strong style="color:var(--ink)">un poder</strong> (1 uso por partida cada uno) y después elige tu carta. Nadie más ve esta pantalla.</p>' +
       '<div class="powers" id="cl-powers">' +
-        '<button class="power-toggle" data-power="linterna"' + (msg.linterna ? "" : " disabled") + '><span class="ic">🔦</span><span><span class="pt">Linterna espía' + (msg.linterna ? "" : " · ya usada") + '</span><span class="pd">Al acabar el ritual, verás en secreto la carta de otro jugador al azar.</span></span></button>' +
+        '<button class="power-toggle" data-power="linterna"' + (msg.linterna ? "" : " disabled") + '><span class="ic">🔦</span><span><span class="pt">Linterna espía' + (msg.linterna ? "" : " · ya usada") + '</span><span class="pd">Al acabar el ritual, elegirás a qué jugador espiar y verás en secreto la carta que jugó.</span></span></button>' +
         '<button class="power-toggle" data-power="amuleto"' + (msg.amuleto ? "" : " disabled") + '><span class="ic">🧿</span><span><span class="pt">Amuleto protector' + (msg.amuleto ? "" : " · ya usado") + '</span><span class="pd">Si en la próxima expulsión eres el más votado, te salva y no sale nadie.</span></span></button>' +
       '</div>' +
       '<div class="choice-grid" id="cl-choices"></div>' +
@@ -1846,6 +1976,23 @@
         if (navigator.vibrate) navigator.vibrate(30);
         sfx("card");
         clWaiting("🃏", "¡Carta enviada!", "Tu elección ya forma parte del ritual, mezclada con las demás. Mira la tablet para ver el resultado…");
+      });
+    });
+  }
+  function clientShowCluePick(msg){
+    var btns = msg.candidates.map(function(c){
+      return '<button class="vote-btn" data-target="' + esc(c.id) + '">🔦 Espiar a ' + esc(c.name) + '</button>';
+    }).join("");
+    clShow("🔦", "¿A quién espías?",
+      '<p class="lead">Tu linterna está encendida. Elige al jugador cuya carta de este ritual quieres ver en secreto. Piensa bien a quién sospechas…</p>',
+      '<div class="vote-grid" id="cl-clue-targets">' + btns + '</div>', true);
+    sfx("ping");
+    $("cl-clue-targets").querySelectorAll("[data-target]").forEach(function(b){
+      b.addEventListener("click", function(){
+        clSend({ type:"clueChoice", targetId: b.getAttribute("data-target") });
+        if (navigator.vibrate) navigator.vibrate(30);
+        sfx("blip");
+        clWaiting("🔦", "Enfocando la linterna…", "Estás espiando en secreto. Tu pista aparecerá aquí mismo en un instante.");
       });
     });
   }
