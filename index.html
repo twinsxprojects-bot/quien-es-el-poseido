@@ -362,7 +362,7 @@
         <div class="power"><div class="ic">👻</div><div><strong>Falsa Luz (solo el poseído)</strong><p>Una carta tramposa: al revelarse parece Luz, pero sabotea el ritual igual que una Sombra. El ritual fracasa «sin sombras» y todos se vuelven locos.</p></div></div>
         <div class="power"><div class="ic">👥</div><div><strong>Modo trío (3 jugadores)</strong><p>¿Sois solo 3? Ya nadie tiene que hacer de dos jugadores: partida rápida de 2 cazadores contra 1 poseído, sin ventaja para nadie.</p></div></div>
       </div>
-      <div class="hint">🏆 <strong>Victoria:</strong> los cazadores ganan si completan 3 rituales o expulsan a todos los poseídos. El espíritu gana si sabotea 3 rituales o se queda a solas con un solo cazador. <strong>Ojo:</strong> si el espíritu ya ha saboteado 2 rituales y sabotea un tercero, gana la partida <strong>en ese mismo instante</strong>, al revelarse las cartas, sin pasar por la discusión ni la votación.</div>
+      <div class="hint">🏆 <strong>Victoria:</strong> los cazadores ganan si completan 3 rituales o expulsan a todos los poseídos. El espíritu gana si se queda a solas con un solo cazador o si sabotea 3 rituales <strong>y sobrevive a la votación final</strong>. <strong>Ojo:</strong> el tercer sabotaje NO termina la partida al revelarse las cartas: siempre habrá discusión y votación, como en cualquier ronda saboteada. Solo si tras esa votación el poseído no ha sido expulsado (sale un inocente, hay empate, votos en blanco o el amuleto le salva), ganará el poseído; si la votación lo expulsa, ganan los cazadores.</div>
       <div class="hint" style="margin-top:16px">🎬 <strong>Nuevo · Escenas vivas:</strong> cada ronda tiene su propia escena en movimiento: el círculo de velas, el libro, el espejo, las calabazas y la campana cobran vida en la tablet y en los móviles.</div>
       <div class="hint" style="margin-top:16px">📲 <strong>Nuevo · Modo con móviles:</strong> la tablet se queda en el centro de la mesa como tablero. Crea la sala, enseña el código y cada jugador se une desde su propio móvil: allí ve su rol y sus cartas en privado, usa sus poderes y vota sin que nadie cotillee. Necesitáis internet en la tablet y en los móviles.</div>
       <div class="hint" style="margin-top:16px">🎙️ <strong>Nuevo · Narrador de terror:</strong> una voz grave anuncia en voz alta los rituales, los sabotajes, las expulsiones y el final de la partida desde la tablet. Nunca desvela roles secretos. Puedes silenciarla con el botón <strong>«Voz»</strong>, abajo a la derecha.</div>
@@ -793,7 +793,8 @@
       turnPower: null, spyQueue: [], spyIdx: 0, afterSpy: "round",
       settings: defaultSettings(), event: null, seerKnows: null,
       log: [], curSpied: {}, curVotes: [], prevSpied: {}, prevVotes: [],
-      marks: {}, marksDone: false, discussTotal: 60, voteTotal: 20
+      marks: {}, marksDone: false, discussTotal: 60, voteTotal: 20,
+      finalVotePending: false
     };
   }
   function alivePlayers(){ return G.players.filter(function(p){ return p.alive; }); }
@@ -1081,11 +1082,12 @@
     var falsas = raw.filter(function(v){ return v.card === "falsa"; }).length;
     var success = (shadows + falsas) === 0;
     if (success) G.won++; else G.sabotaged++;
-    /* Victoria instantánea del espíritu: si ya había saboteado 2 rituales
-       y sabotea un tercero, gana la partida en este mismo momento, al
-       revelarse las cartas, sin discusión ni votación. */
-    var instantWin = !success && G.sabotaged >= 3;
-    if (instantWin) G.endReason = "sabotage";
+    /* Tercer sabotaje: NO es victoria inmediata. La partida sigue a
+       discusión y votación como en cualquier ronda saboteada: es la
+       última oportunidad de los cazadores. Solo si el poseído sobrevive
+       a esa votación ganará (ver checkEnd y revealExpulsion). */
+    var isThirdSabotage = !success && G.sabotaged >= 3;
+    if (isThirdSabotage) G.finalVotePending = true;
 
     /* Poderes recargables: 2 rituales logrados seguidos recargan las
        linternas y amuletos ya gastados de los jugadores vivos. */
@@ -1103,7 +1105,7 @@
       (success ? "ritual logrado, todas las cartas de Luz."
         : "ritual saboteado (" + shadows + (shadows === 1 ? " sombra" : " sombras") + (falsas ? " y una Falsa Luz disfrazada" : "") + ").") +
       (recharged ? " ¡Dos rituales seguidos: linternas y amuletos recargados!" : "") +
-      (instantWin ? " ¡Tercer ritual saboteado! El poseído gana la partida al instante, sin discusión ni votación." : ""));
+      (isThirdSabotage ? " ¡Tercer ritual saboteado! Última oportunidad: habrá discusión y votación; solo si el poseído sobrevive a esa votación ganará la partida." : ""));
     /* Terror creciente: si el espíritu va ganando, la música se intensifica */
     if (window.MUSIC_MOOD) window.MUSIC_MOOD(G.settings.intensidad && G.sabotaged > G.won);
 
@@ -1117,21 +1119,20 @@
       }
     });
     G.spyIdx = 0;
-    /* Si el espíritu acaba de ganar al instante, no hay pistas de linterna
-       que repartir: la partida termina aquí. */
-    if (instantWin) G.spyQueue = [];
+    /* Las pistas de linterna SÍ se reparten aunque sea el tercer
+       sabotaje: pueden decidir la votación final. */
 
     paintScoreboards();
     var display = shuffle(raw.map(function(v){ return v.card === "falsa" ? "luz" : v.card; }));
     $("mr-title").textContent = success ? "¡Ritual completado! 🕯️" : "¡El ritual ha fracasado! 🌑";
     $("mr-title").className = "result-title " + (success ? "ok" : "bad");
-    narrate(instantWin
-      ? "¡El tercer ritual ha caído! El espíritu ha saboteado tres rituales y se queda con la casa. No habrá discusión ni votación: la oscuridad ha ganado."
-      : success
+    narrate(success
       ? "El ritual ha triunfado. Todas las velas arden… por ahora."
-      : (falsas > 0 && shadows === 0)
-        ? "El ritual ha fracasado… y no hay ni una sola sombra a la vista. Alguien ha jugado la Falsa Luz."
-        : "El ritual ha fracasado. " + shadows + (shadows === 1 ? " sombra" : " sombras") + " entre las cartas. El poseído ha actuado.");
+      : isThirdSabotage
+        ? "¡El tercer ritual ha caído! Pero el poseído aún no ha ganado: es vuestra última oportunidad. Discutid y votad… solo si sobrevive a la votación, se quedará con la casa."
+        : (falsas > 0 && shadows === 0)
+          ? "El ritual ha fracasado… y no hay ni una sola sombra a la vista. Alguien ha jugado la Falsa Luz."
+          : "El ritual ha fracasado. " + shadows + (shadows === 1 ? " sombra" : " sombras") + " entre las cartas. El poseído ha actuado.");
     sfxPlay(success ? "success" : (falsas > 0 && shadows === 0 ? "ghost" : "fail"));
     if (success){
       $("mr-text").innerHTML = "Todas las cartas han sido de Luz. La casa brilla… pero el poseído sigue entre vosotros, esperando su momento." +
@@ -1141,8 +1142,8 @@
     } else {
       $("mr-text").innerHTML = "Entre las cartas mezcladas ha aparecido <strong style='color:var(--ink)'>" + shadows + (shadows === 1 ? " Sombra" : " Sombras") + "</strong>. Alguien de esta mesa está poseído y acaba de actuar." + (falsas > 0 ? " Y ojo: además puede haberse colado una Falsa Luz disfrazada entre las de Luz…" : "");
     }
-    if (instantWin){
-      $("mr-text").innerHTML += '<span class="doom-line">🌑 <strong>¡Tercer ritual saboteado!</strong> El poseído ya había apagado dos rituales: al caer el tercero, gana la partida <strong>ahora mismo</strong>, sin discusión y sin votación.</span>';
+    if (isThirdSabotage){
+      $("mr-text").innerHTML += '<span class="doom-line">🌑 <strong>¡Tercer ritual saboteado!</strong> El poseído está a un paso de quedarse con la casa, pero <strong>todavía no ha ganado</strong>: es vuestra <strong>última oportunidad</strong>. Habrá discusión y votación como siempre: si expulsáis al poseído, ganan los cazadores; si sobrevive a la votación (sale un inocente, hay empate, votos en blanco o el amuleto le salva), entonces sí ganará el poseído.</span>';
     }
     $("mr-cards").innerHTML = display.map(function(v, i){
       return '<div class="mini-card ' + v + '" style="animation-delay:' + (i * 0.18) + 's">' + (v === "luz" ? ICON_LIGHT : ICON_SHADOW) + (v === "luz" ? "LUZ" : "SOMBRA") + '</div>';
@@ -1238,7 +1239,9 @@
     G.discussTotal = effDiscussSecs(G.settings, G.event);
     timerLeft = G.discussTotal; paintTimer();
     $("discuss-mark-note").textContent = G.settings.marca ? " y después marcaréis en público a vuestro sospechoso" : "";
-    narrate("Alguien ha saboteado el ritual. Es hora de discutir… ¿quién de vosotros miente?");
+    narrate(G.finalVotePending
+      ? "Alguien ha saboteado el ritual por tercera vez. Es vuestra última oportunidad: discutid bien… si no expulsáis al poseído en la votación, se quedará con la casa."
+      : "Alguien ha saboteado el ritual. Es hora de discutir… ¿quién de vosotros miente?");
     show("screen-discuss");
     startDiscussTimer();
   }
@@ -1383,6 +1386,10 @@
     var savedByAmulet = !!(expelled && expelled.protegido);
     G.lastExpulsion = { expelled: savedByAmulet ? null : expelled, tie: tie, entries: entries };
     if (expelled && !savedByAmulet) expelled.alive = false;
+    /* Votación final tras el tercer sabotaje: a partir de aquí la partida
+       SÍ puede terminar por sabotaje si el poseído sigue vivo. */
+    var wasFinalVote = !!G.finalVotePending;
+    G.finalVotePending = false;
     G.log.push("Ronda " + G.round + " · Expulsión: " + (tie
       ? "empate, nadie sale de la casa."
       : savedByAmulet
@@ -1423,6 +1430,13 @@
       $("exp-title").className = "result-title bad";
       $("exp-text").innerHTML = "Todos los votos han sido en blanco: nadie ha votado a tiempo y esta noche no hay expulsión. ¡La próxima vez, a decidirse en " + ((G && G.voteTotal) || 20) + " segundos!";
     }
+    if (wasFinalVote){
+      if (alivePossessed().length === 0){
+        $("exp-text").innerHTML += '<span class="doom-line">🎯 <strong>¡Era la última oportunidad… y la habéis aprovechado!</strong> Habéis expulsado al poseído en la votación final: el tercer sabotaje no le ha servido para ganar.</span>';
+      } else {
+        $("exp-text").innerHTML += '<span class="doom-line">🌑 <strong>Era la última oportunidad:</strong> el poseído ha sobrevivido a la votación final tras su tercer sabotaje, así que ahora sí se queda con la casa.</span>';
+      }
+    }
     var btn = $("btn-exp-next");
     btn.textContent = checkEnd() ? "Ver el final de la partida →" : "Siguiente ronda →";
     narrate(tie
@@ -1445,10 +1459,17 @@
   /* ---------- Fin de partida ---------- */
   function checkEnd(){
     if (G.won >= 3) { G.endReason = "rituals"; return true; }
-    if (G.sabotaged >= 3) { G.endReason = "sabotage"; return true; }
+    /* Primero la expulsión: si en la votación final cae el poseído,
+       ganan los cazadores aunque sea el tercer sabotaje. */
     if (alivePossessed().length === 0) { G.endReason = "expelled"; return true; }
+    /* El tercer sabotaje solo gana DESPUÉS de la votación final: mientras
+       esa votación esté pendiente (finalVotePending), no hay fin. */
+    if (!G.finalVotePending && G.sabotaged >= 3) { G.endReason = "sabotage"; return true; }
     if (aliveHunters().length <= alivePossessed().length) { G.endReason = "alone"; return true; }
-    if (G.round >= 5 && (G.won + G.sabotaged) >= 5) { G.endReason = G.won > G.sabotaged ? "rituals" : "sabotage"; return true; }
+    if (G.round >= 5 && (G.won + G.sabotaged) >= 5) {
+      if (G.won > G.sabotaged) { G.endReason = "rituals"; return true; }
+      if (!G.finalVotePending) { G.endReason = "sabotage"; return true; }
+    }
     return false;
   }
   function huntersWin(){ return G.endReason === "rituals" || G.endReason === "expelled"; }
@@ -1474,7 +1495,7 @@
       title.textContent = "¡El espíritu gana! 👻";
       title.className = "result-title bad";
       text.innerHTML = (G.endReason === "sabotage"
-        ? "Tres rituales saboteados: al caer el tercero, el poseído ha ganado al instante, sin necesidad de votación, y la casa se ha quedado a oscuras. "
+        ? "Tres rituales saboteados y el poseído ha sobrevivido a la votación final: no habéis logrado expulsarlo en vuestra última oportunidad y la casa se ha quedado a oscuras. "
         : "Los cazadores han caído uno a uno y el espíritu se ha quedado con la casa. ") +
         "El poseído era <strong style='color:var(--ink)'>" + escapeHtml(possessedNames) + "</strong>… y estaba sentado entre vosotros todo el rato.";
     }
@@ -1980,7 +2001,7 @@
     }
     H = { code: makeCode(), players: [], phase:"creating", round:1, won:0, sabotaged:0, streak:0,
           missionVotes: [], spyQueue: [], voteTally: {}, pending: {}, nextId: 1, peer: null,
-          onMain: null, onSecond: null, renderProgress: null, afterSpy: "round", mrNext: "round", endReason: null, blankVotes: 0, heartbeat: null,
+          onMain: null, onSecond: null, renderProgress: null, afterSpy: "round", mrNext: "round", endReason: null, blankVotes: 0, heartbeat: null, finalVotePending: false,
           settings: hDefaultSettings(), event: null, seerKnows: null, log: [],
           curSpied: {}, curVotes: [], prevSpied: {}, prevVotes: [], marks: {},
           discussTotal: 60, voteTotal: 20 };
@@ -2169,7 +2190,7 @@
     } else if (H.phase === "over"){
       var win = H.endReason === "rituals" || H.endReason === "expelled";
       var possessedNames = H.players.filter(function(x){ return x.role === "poseido"; }).map(function(x){ return x.name; }).join(" y ");
-      send(p.conn, { type:"gameover", win: win, role: p.role, possessed: possessedNames, statsText: H.settings.stats ? hStatsText() : "", instant: H.endReason === "sabotage" });
+      send(p.conn, { type:"gameover", win: win, role: p.role, possessed: possessedNames, statsText: H.settings.stats ? hStatsText() : "", sabotageWin: H.endReason === "sabotage" });
     } else {
       send(p.conn, { type:"notice", emoji:"✅", title:"Conexión recuperada", text:"Estás de vuelta en la partida. Mira la tablet: tu móvil te avisará cuando sea tu turno." });
     }
@@ -2211,7 +2232,7 @@
     var list = hConnected();
     if (list.length < 3) return;
     H.players = list;
-    H.round = 1; H.won = 0; H.sabotaged = 0; H.streak = 0; H.endReason = null;
+    H.round = 1; H.won = 0; H.sabotaged = 0; H.streak = 0; H.endReason = null; H.finalVotePending = false;
     H.log = []; H.curSpied = {}; H.curVotes = []; H.prevSpied = {}; H.prevVotes = []; H.event = null;
     if (window.MUSIC_MOOD) window.MUSIC_MOOD(false);
     H.players.forEach(function(p){ p.alive = true; p.linterna = true; p.amuleto = true; p.falsa = true; p.espejo = true; p.vidente = false; p.protegido = false; p.role = "cazador"; p.stats = { correct: 0, received: 0 }; });
@@ -2322,10 +2343,12 @@
     var falsas = raw.filter(function(v){ return v.card === "falsa"; }).length;
     var success = (shadows + falsas) === 0;
     if (success) H.won++; else H.sabotaged++;
-    /* Victoria instantánea del espíritu: tercer ritual saboteado = gana
-       la partida al revelarse, sin discusión ni votación. */
-    var instantWin = !success && H.sabotaged >= 3;
-    if (instantWin) H.endReason = "sabotage";
+    /* Tercer sabotaje: NO es victoria inmediata. La partida sigue a
+       discusión y votación como en cualquier ronda saboteada: es la
+       última oportunidad de los cazadores. Solo si el poseído sobrevive
+       a esa votación ganará (ver hCheckEnd y hostRevealExpulsion). */
+    var isThirdSabotage = !success && H.sabotaged >= 3;
+    if (isThirdSabotage) H.finalVotePending = true;
     /* Poderes recargables: 2 rituales seguidos recargan linternas y amuletos */
     var recharged = false;
     if (success){
@@ -2340,16 +2363,16 @@
       (success ? "ritual logrado, todas las cartas de Luz."
         : "ritual saboteado (" + shadows + (shadows === 1 ? " sombra" : " sombras") + (falsas ? " y una Falsa Luz disfrazada" : "") + ").") +
       (recharged ? " ¡Dos rituales seguidos: linternas y amuletos recargados!" : "") +
-      (instantWin ? " ¡Tercer ritual saboteado! El poseído gana la partida al instante, sin discusión ni votación." : ""));
+      (isThirdSabotage ? " ¡Tercer ritual saboteado! Última oportunidad: habrá discusión y votación; solo si el poseído sobrevive a esa votación ganará la partida." : ""));
     if (window.MUSIC_MOOD) window.MUSIC_MOOD(H.settings.intensidad && H.sabotaged > H.won);
     sfx(success ? "success" : (falsas > 0 && shadows === 0 ? "ghost" : "fail"));
-    narr(instantWin
-      ? "¡El tercer ritual ha caído! El espíritu ha saboteado tres rituales y se queda con la casa. No habrá discusión ni votación: la oscuridad ha ganado."
-      : success
+    narr(success
       ? "El ritual ha triunfado. Todas las velas arden… por ahora."
-      : (falsas > 0 && shadows === 0)
-        ? "El ritual ha fracasado… y no hay ni una sola sombra a la vista. Alguien ha jugado la Falsa Luz."
-        : "El ritual ha fracasado. " + shadows + (shadows === 1 ? " sombra" : " sombras") + " entre las cartas. El poseído ha actuado.");
+      : isThirdSabotage
+        ? "¡El tercer ritual ha caído! Pero el poseído aún no ha ganado: es vuestra última oportunidad. Discutid y votad… solo si sobrevive a la votación, se quedará con la casa."
+        : (falsas > 0 && shadows === 0)
+          ? "El ritual ha fracasado… y no hay ni una sola sombra a la vista. Alguien ha jugado la Falsa Luz."
+          : "El ritual ha fracasado. " + shadows + (shadows === 1 ? " sombra" : " sombras") + " entre las cartas. El poseído ha actuado.");
     H.spyQueue = [];
     raw.forEach(function(v){
       if (v.power === "linterna"){
@@ -2357,9 +2380,8 @@
         if (others.length) H.spyQueue.push({ spy: v.player, chosen: false });
       }
     });
-    /* Si el espíritu acaba de ganar al instante, no se reparten pistas:
-       la partida termina en esta pantalla. */
-    if (instantWin) H.spyQueue = [];
+    /* Las pistas SÍ se reparten aunque sea el tercer sabotaje:
+       pueden decidir la votación final. */
     var display = shuffle(raw.map(function(v){ return v.card === "falsa" ? "luz" : v.card; }));
     var cards = display.map(function(v, i){
       return '<div class="mini-card ' + v + '" style="animation-delay:' + (i * 0.18) + 's">' + (v === "luz" ? ICON_LIGHT : ICON_SHADOW) + (v === "luz" ? "LUZ" : "SOMBRA") + '</div>';
@@ -2369,7 +2391,7 @@
       (recharged ? "<br><br>🔋 <strong style='color:var(--ink)'>¡Dos rituales seguidos!</strong> Las linternas y amuletos ya gastados se han recargado para todos los jugadores vivos." : "");
     else if (falsas > 0 && shadows === 0) text = "Mirad las cartas: <strong style='color:var(--ink)'>todas parecen de Luz</strong>… ¡y aun así el ritual ha fracasado! El poseído ha jugado su <strong style='color:var(--ink)'>Falsa Luz</strong>, la carta tramposa que se disfraza de Luz pero sabotea igual.";
     else text = "Entre las cartas mezcladas ha aparecido <strong style='color:var(--ink)'>" + shadows + (shadows === 1 ? " Sombra" : " Sombras") + "</strong>. Alguien de esta mesa está poseído y acaba de actuar." + (falsas > 0 ? " Y ojo: además puede haberse colado una Falsa Luz disfrazada entre las de Luz…" : "");
-    if (instantWin) text += '<span class="doom-line">🌑 <strong>¡Tercer ritual saboteado!</strong> El poseído ya había apagado dos rituales: al caer el tercero, gana la partida <strong>ahora mismo</strong>, sin discusión y sin votación.</span>';
+    if (isThirdSabotage) text += '<span class="doom-line">🌑 <strong>¡Tercer ritual saboteado!</strong> El poseído está a un paso de quedarse con la casa, pero <strong>todavía no ha ganado</strong>: es vuestra <strong>última oportunidad</strong>. Habrá discusión y votación como siempre: si expulsáis al poseído, ganan los cazadores; si sobrevive a la votación (sale un inocente, hay empate, votos en blanco o el amuleto le salva), entonces sí ganará el poseído.</span>';
     var ended = hCheckEnd();
     var label, next;
     if (ended){ label = "Ver el final de la partida →"; next = "over"; }
@@ -2416,7 +2438,9 @@
     H.phase = "discuss";
     H.discussTotal = hEffDiscuss();
     mpTimerLeft = H.discussTotal;
-    narr("Alguien ha saboteado el ritual. Es hora de discutir… ¿quién de vosotros miente?");
+    narr(H.finalVotePending
+      ? "Alguien ha saboteado el ritual por tercera vez. Es vuestra última oportunidad: discutid bien… si no expulsáis al poseído en la votación, se quedará con la casa."
+      : "Alguien ha saboteado el ritual. Es hora de discutir… ¿quién de vosotros miente?");
     hostShow({ score: true, emoji:"🗣️👀", title:"¡A discutir!",
       body:'<p class="lead">Alguien ha metido una Sombra en el ritual. Hablad en voz alta: ¿quién actúa raro? ¿Quién se ríe demasiado? Tenéis el tiempo de discusión elegido en las opciones' + (H.settings.marca ? ' y después marcaréis en público a vuestro sospechoso desde el móvil' : '') + ': <strong style="color:var(--ink)">cuando la cuenta atrás llegue a cero, pasaréis automáticamente a la siguiente fase</strong>.</p><div class="timer" id="mp-timer">' + hFmtSecs(mpTimerLeft) + '</div><div class="timerbar"><div class="timerbar-fill" id="mp-timer-bar"></div></div>',
       btnLabel:"⏭️ Terminar la discusión", onMain: hostAfterDiscuss,
@@ -2656,6 +2680,10 @@
     }
     var savedByAmulet = !!(expelled && expelled.protegido);
     if (expelled && !savedByAmulet) expelled.alive = false;
+    /* Votación final tras el tercer sabotaje: a partir de aquí la partida
+       SÍ puede terminar por sabotaje si el poseído sigue vivo. */
+    var wasFinalVote = !!H.finalVotePending;
+    H.finalVotePending = false;
     H.log.push("Ronda " + H.round + " · Expulsión: " + (tie
       ? "empate, nadie sale de la casa."
       : savedByAmulet
@@ -2684,6 +2712,13 @@
     } else {
       emoji = "🚪"; title = "Nadie sale de la casa"; text = H.blankVotes ? "Todos los votos han sido en blanco: nadie ha votado en el tiempo dado y esta noche no hay expulsión. ¡La próxima vez, a decidirse rápido!" : "No ha habido votos que contar.";
     }
+    if (wasFinalVote){
+      if (hAlivePoss().length === 0){
+        text += '<span class="doom-line">🎯 <strong>¡Era la última oportunidad… y la habéis aprovechado!</strong> Habéis expulsado al poseído en la votación final: el tercer sabotaje no le ha servido para ganar.</span>';
+      } else {
+        text += '<span class="doom-line">🌑 <strong>Era la última oportunidad:</strong> el poseído ha sobrevivido a la votación final tras su tercer sabotaje, así que ahora sí se queda con la casa.</span>';
+      }
+    }
     H.players.forEach(function(p){
       if (expelled && !savedByAmulet && p === expelled)
         send(p.conn, { type:"notice", emoji:"🚪", title:"Te han expulsado", text:"La casa ha votado y te ha tocado a ti. Ya no juegas cartas ni votas, pero puedes seguir la partida en la tablet… y reírte desde el más allá. 👻" });
@@ -2711,10 +2746,17 @@
   }
   function hCheckEnd(){
     if (H.won >= 3){ H.endReason = "rituals"; return true; }
-    if (H.sabotaged >= 3){ H.endReason = "sabotage"; return true; }
+    /* Primero la expulsión: si en la votación final cae el poseído,
+       ganan los cazadores aunque sea el tercer sabotaje. */
     if (hAlivePoss().length === 0){ H.endReason = "expelled"; return true; }
+    /* El tercer sabotaje solo gana DESPUÉS de la votación final: mientras
+       esa votación esté pendiente (finalVotePending), no hay fin. */
+    if (!H.finalVotePending && H.sabotaged >= 3){ H.endReason = "sabotage"; return true; }
     if (hAliveHunt().length <= hAlivePoss().length){ H.endReason = "alone"; return true; }
-    if (H.round >= 5 && (H.won + H.sabotaged) >= 5){ H.endReason = H.won > H.sabotaged ? "rituals" : "sabotage"; return true; }
+    if (H.round >= 5 && (H.won + H.sabotaged) >= 5){
+      if (H.won > H.sabotaged){ H.endReason = "rituals"; return true; }
+      if (!H.finalVotePending){ H.endReason = "sabotage"; return true; }
+    }
     return false;
   }
   function hStatsRows(){
@@ -2756,11 +2798,11 @@
     var title = win ? "¡La casa está a salvo! 🏆" : "¡El espíritu gana! 👻";
     var text = (win
       ? (H.endReason === "rituals" ? "Habéis completado 3 rituales y la luz ha vencido a las sombras. " : "Habéis expulsado al espíritu de la casa. ")
-      : (H.endReason === "sabotage" ? "Tres rituales saboteados: al caer el tercero, el poseído ha ganado al instante, sin necesidad de votación, y la casa se ha quedado a oscuras. " : "Los cazadores han caído uno a uno y el espíritu se ha quedado con la casa. ")) +
+      : (H.endReason === "sabotage" ? "Tres rituales saboteados y el poseído ha sobrevivido a la votación final: no habéis logrado expulsarlo en vuestra última oportunidad y la casa se ha quedado a oscuras. " : "Los cazadores han caído uno a uno y el espíritu se ha quedado con la casa. ")) +
       "El poseído era <strong style='color:var(--ink)'>" + esc(possessedNames) + "</strong>.";
     var statsText = H.settings.stats ? hStatsText() : "";
     H.players.forEach(function(p){
-      send(p.conn, { type:"gameover", win: win, role: p.role, possessed: possessedNames, statsText: statsText, instant: H.endReason === "sabotage" });
+      send(p.conn, { type:"gameover", win: win, role: p.role, possessed: possessedNames, statsText: statsText, sabotageWin: H.endReason === "sabotage" });
     });
     var roles = H.players.map(function(p){
       return '<div class="row"><span>' + esc(p.name) + (p.alive ? "" : " · expulsado/a") + '</span>' +
@@ -2952,7 +2994,7 @@
       clWaiting(msg.emoji || "📣", msg.title || "Aviso", esc(msg.text || ""));
     } else if (msg.type === "gameover"){
       clShow(msg.win ? "🏆" : "👻", msg.win ? "¡Ganan los cazadores!" : "¡Gana el espíritu!",
-        '<p class="lead">' + (msg.win ? "La casa está a salvo." : "La casa se ha quedado a oscuras." + (msg.instant ? " El poseído ha saboteado tres rituales y ha ganado al instante, sin pasar por votación." : "")) +
+        '<p class="lead">' + (msg.win ? "La casa está a salvo." : "La casa se ha quedado a oscuras." + ((msg.sabotageWin || msg.instant) ? " El poseído saboteó tres rituales y sobrevivió a la votación final, así que se ha quedado con la casa." : "")) +
         " El poseído era <strong style='color:var(--ink)'>" + esc(msg.possessed) + "</strong>.</p>" +
         '<p class="lead">Tu rol era: <strong style="color:var(--ink)">' + (msg.role === "poseido" ? "👻 Poseído" : "🕯️ Cazador") + "</strong>. Mira la tablet para la revancha.</p>" +
         (msg.statsText ? '<p class="lead">' + esc(msg.statsText) + '</p>' : ""), "", true);
