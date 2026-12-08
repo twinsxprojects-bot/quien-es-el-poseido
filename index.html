@@ -200,15 +200,20 @@
   .choice.falsa:hover{border-color:var(--ghost)}
   .mini-card.falsa{background:linear-gradient(180deg,#3a2a10,#241a08); border-color:var(--candle2); color:#ffd88a}
 
-  /* ---------- Botón de música ---------- */
+  /* ---------- Botones de sonido (música y efectos) ---------- */
+  .sound-bar{
+    position:fixed; right:14px; bottom:14px; z-index:60; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
   .music-btn{
-    position:fixed; right:14px; bottom:14px; z-index:60; min-height:52px;
+    min-height:52px;
     display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-family:inherit;
     background:rgba(20,12,44,.92); color:var(--ink); border:1px solid var(--line);
     border-radius:999px; padding:10px 18px; font-weight:900; font-size:.95rem;
     box-shadow:0 10px 26px rgba(0,0,0,.5);
   }
   .music-btn:active{transform:translateY(2px)}
+  .music-btn.muted{opacity:.6}
   .music-btn .eq{display:none; gap:3px; align-items:flex-end; height:14px}
   .music-btn.playing .eq{display:inline-flex}
   .music-btn .eq span{width:3px; background:var(--ghost); border-radius:2px; animation:eq 0.9s ease-in-out infinite}
@@ -493,7 +498,10 @@
     </div>
   </section>
 
-  <button class="music-btn" id="btn-music" aria-label="Activar o silenciar la música de terror"><span id="music-icon">🎵</span><span>Música</span><span class="eq" aria-hidden="true"><span></span><span></span><span></span></span></button>
+  <div class="sound-bar">
+    <button class="music-btn" id="btn-sfx" aria-label="Activar o silenciar los efectos de sonido"><span id="sfx-icon">🔊</span><span>Efectos</span></button>
+    <button class="music-btn" id="btn-music" aria-label="Activar o silenciar la música de terror"><span id="music-icon">🎵</span><span>Música</span><span class="eq" aria-hidden="true"><span></span><span></span><span></span></span></button>
+  </div>
 
   <p class="foot">Juego de deducción familiar: jugad con la tablet en el centro y un móvil por jugador, o pasándoos una sola tablet. No miréis pantallas ajenas… el espíritu podría ser tú. 👻</p>
   <div class="sr" aria-live="polite" id="live"></div>
@@ -673,6 +681,7 @@
       desc.innerHTML = "Tu misión es proteger la casa. En cada ritual aportas la carta de <strong>Luz</strong>… pero ya no es lo único que puedes hacer: una vez por partida puedes espiar con tu 🔦 <strong>Linterna</strong> la carta de otro jugador, y otra vez salvarte con tu 🧿 <strong>Amuleto</strong> si van a expulsarte. Observa bien: uno de ellos miente… y sabotea.";
       allies.style.display = "none";
     }
+    sfxPlay(p.role === "poseido" ? "ghost" : "reveal");
     show("screen-role");
   }
   $("btn-role-hide").addEventListener("click", function(){ G.passIdx++; nextRolePass(); });
@@ -719,6 +728,7 @@
           x.classList.toggle("selected", x.getAttribute("data-power") === G.turnPower);
         });
         if (navigator.vibrate) navigator.vibrate(20);
+        sfxPlay("blip");
       });
     });
 
@@ -747,6 +757,7 @@
         G.missionVotes.push({ player: p, card: card, power: power });
         G.turnPower = null;
         if (navigator.vibrate) navigator.vibrate(30);
+        sfxPlay("card");
         G.passIdx++;
         nextMissionPass();
       });
@@ -777,6 +788,7 @@
     var display = shuffle(raw.map(function(v){ return v.card === "falsa" ? "luz" : v.card; }));
     $("mr-title").textContent = success ? "¡Ritual completado! 🕯️" : "¡El ritual ha fracasado! 🌑";
     $("mr-title").className = "result-title " + (success ? "ok" : "bad");
+    sfxPlay(success ? "success" : (falsas > 0 && shadows === 0 ? "ghost" : "fail"));
     if (success){
       $("mr-text").innerHTML = "Todas las cartas han sido de Luz. La casa brilla… pero el poseído sigue entre vosotros, esperando su momento.";
     } else if (falsas > 0 && shadows === 0){
@@ -821,6 +833,7 @@
     else if (q.power === "linterna") extra = " Además, también tenía su 🔦 Linterna encendida espiando a alguien.";
     $("spy-text").innerHTML = "En este ritual, <strong style='color:var(--ink)'>" + escapeHtml(q.target.name) + "</strong> jugó " + cardTxt + "." + extra;
     if (navigator.vibrate) navigator.vibrate(60);
+    sfxPlay("ping");
     show("screen-spy");
   }
   $("btn-spy-next").addEventListener("click", function(){ G.spyIdx++; nextSpyPass(); });
@@ -838,7 +851,7 @@
     $("btn-timer").textContent = "⏸ Pausar";
     timerId = setInterval(function(){
       timerLeft--; paintTimer();
-      if (timerLeft <= 0){ stopTimer(); timerLeft = 60; if (navigator.vibrate) navigator.vibrate([120,60,120]); $("timer-display").textContent = "¡A votar!"; }
+      if (timerLeft <= 0){ stopTimer(); timerLeft = 60; if (navigator.vibrate) navigator.vibrate([120,60,120]); sfxPlay("bell"); $("timer-display").textContent = "¡A votar!"; }
     }, 1000);
   });
   $("btn-to-vote").addEventListener("click", function(){
@@ -864,6 +877,7 @@
       b.className = "vote-btn"; b.textContent = "Expulsar a " + cand.name;
       b.addEventListener("click", function(){
         G.voteTally[cand.name] = (G.voteTally[cand.name] || 0) + 1;
+        sfxPlay("vote");
         G.passIdx++; nextVotePass();
       });
       box.appendChild(b);
@@ -909,6 +923,7 @@
     }
     var btn = $("btn-exp-next");
     btn.textContent = checkEnd() ? "Ver el final de la partida →" : "Siguiente ronda →";
+    sfxPlay(tie ? "ghost" : savedByAmulet ? "amulet" : (expelled && expelled.role === "poseido") ? "caught" : "door");
     show("screen-expulsion");
   }
   $("btn-exp-next").addEventListener("click", function(){
@@ -929,6 +944,7 @@
   function showGameOver(){
     stopTimer();
     var win = huntersWin();
+    sfxPlay(win ? "win" : "lose");
     var img = $("over-img"), title = $("over-title"), text = $("over-text");
     var possessedNames = G.players.filter(function(p){ return p.role === "poseido"; }).map(function(p){ return p.name; }).join(" y ");
     if (win){
@@ -964,6 +980,136 @@
     names.forEach(function(n, i){ var el = $("name-" + i); if (el) el.value = n; });
     show("screen-setup");
   });
+
+  /* ---------- Efectos de sonido (Web Audio, sin archivos) ---------- */
+  var SFX = { ctx:null, master:null, on:true };
+  function sfxEnsure(){
+    if (!SFX.on) return null;
+    if (!SFX.ctx){
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        SFX.ctx = new AC();
+        SFX.master = SFX.ctx.createGain();
+        SFX.master.gain.value = 0.42;
+        var comp = SFX.ctx.createDynamicsCompressor();
+        SFX.master.connect(comp); comp.connect(SFX.ctx.destination);
+      } catch(e){ return null; }
+    }
+    if (SFX.ctx.state === "suspended") SFX.ctx.resume();
+    return SFX.ctx;
+  }
+  function sTone(o){
+    var ctx = sfxEnsure(); if (!ctx) return;
+    var t = ctx.currentTime + (o.at || 0);
+    var osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = o.type || "sine";
+    osc.frequency.setValueAtTime(o.f, t);
+    if (o.glide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, o.glide), t + o.dur);
+    if (o.vib){
+      var lfo = ctx.createOscillator(); lfo.frequency.value = o.vib;
+      var lg = ctx.createGain(); lg.gain.value = o.f * 0.03;
+      lfo.connect(lg); lg.connect(osc.frequency); lfo.start(t); lfo.stop(t + o.dur + 0.05);
+    }
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(o.v || 0.2, t + (o.a || 0.012));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+    osc.connect(g); g.connect(SFX.master);
+    osc.start(t); osc.stop(t + o.dur + 0.05);
+  }
+  function sNoise(o){
+    var ctx = sfxEnsure(); if (!ctx) return;
+    var t = ctx.currentTime + (o.at || 0);
+    var dur = o.dur || 0.3;
+    var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i=0;i<len;i++) d[i] = Math.random() * 2 - 1;
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var f = ctx.createBiquadFilter(); f.type = o.ftype || "bandpass"; f.Q.value = o.q || 1;
+    f.frequency.setValueAtTime(o.f || 800, t);
+    if (o.glide) f.frequency.exponentialRampToValueAtTime(Math.max(40, o.glide), t + dur);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(o.v || 0.15, t + (o.a || 0.02));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(SFX.master);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+  function sfxPlay(name){
+    if (!SFX.on) return;
+    switch(name){
+      case "blip":
+        sTone({ f:520, glide:880, dur:0.09, v:0.12, type:"triangle" });
+        break;
+      case "pop":
+        sTone({ f:300, glide:720, dur:0.1, v:0.18 });
+        break;
+      case "card": /* carta que se desliza y cae sobre la mesa */
+        sNoise({ f:1600, glide:300, dur:0.22, v:0.16, q:0.7 });
+        sTone({ f:170, glide:90, dur:0.14, v:0.14, at:0.05 });
+        break;
+      case "vote": /* sello que golpea */
+        sTone({ f:140, glide:70, dur:0.16, v:0.25 });
+        sNoise({ f:900, dur:0.06, v:0.1, q:0.6 });
+        break;
+      case "reveal": /* campanillas suaves al descubrir el rol de cazador */
+        sTone({ f:880, dur:0.5, v:0.1 });
+        sTone({ f:1174.66, dur:0.7, v:0.09, at:0.09 });
+        break;
+      case "ghost": /* susurro espectral que cae: rol poseído y Falsa Luz */
+        sTone({ f:740, glide:196, dur:0.85, v:0.16, vib:9 });
+        sTone({ f:1108, glide:277, dur:0.7, v:0.06, vib:11, at:0.08 });
+        sNoise({ f:500, glide:180, dur:0.7, v:0.05, q:2 });
+        break;
+      case "success": /* arpegio cálido de velas: ritual logrado */
+        [523.25, 659.25, 783.99, 1046.5].forEach(function(fr, i){ sTone({ f:fr, dur:0.7, v:0.11, type:"triangle", at:i * 0.09 }); });
+        break;
+      case "fail": /* golpe oscuro desafinado: ritual saboteado */
+        sTone({ f:196, glide:98, dur:0.9, v:0.15, type:"sawtooth" });
+        sTone({ f:207.65, glide:103.83, dur:0.9, v:0.11, type:"sawtooth" });
+        sNoise({ f:220, glide:60, dur:0.8, v:0.12, ftype:"lowpass" });
+        break;
+      case "amulet": /* destello cristalino del amuleto */
+        [1318.5, 1567.98, 2093, 2637].forEach(function(fr, i){ sTone({ f:fr, dur:0.45, v:0.08, at:i * 0.06 }); });
+        break;
+      case "door": /* puerta que cruje y portazo: expulsión */
+        sTone({ f:120, glide:55, dur:0.5, v:0.09, type:"sawtooth", vib:14 });
+        sTone({ f:64, dur:0.28, v:0.3, at:0.42 });
+        sNoise({ f:300, dur:0.2, v:0.2, ftype:"lowpass", at:0.42 });
+        break;
+      case "caught": /* fanfarria breve: habéis dado con el espíritu */
+        [392, 523.25, 659.25].forEach(function(fr, i){ sTone({ f:fr, dur:0.5, v:0.1, type:"square", at:i * 0.07 }); });
+        sTone({ f:783.99, dur:0.8, v:0.12, type:"triangle", at:0.21 });
+        break;
+      case "bell": /* campana del desván: fin del minuto de discusión */
+        [523.25, 1443.77, 2825.4].forEach(function(fr, i){ sTone({ f:fr, dur:1.4 - i * 0.3, v:0.12 / (i + 1) }); });
+        break;
+      case "ping": /* destello de linterna: pista recibida */
+        sTone({ f:1567.98, dur:0.35, v:0.12 });
+        sTone({ f:1567.98, dur:0.3, v:0.05, at:0.16 });
+        break;
+      case "win":
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function(fr, i){ sTone({ f:fr, dur:0.9, v:0.12, type:"triangle", at:i * 0.11 }); });
+        break;
+      case "lose":
+        [329.63, 311.13, 261.63, 196].forEach(function(fr, i){ sTone({ f:fr, dur:1.0, v:0.12, type:"triangle", at:i * 0.22 }); });
+        sTone({ f:98, dur:1.6, v:0.12, at:0.66 });
+        break;
+    }
+  }
+  /* Compartido con el segundo script (modo con móviles) */
+  window.SFX = { play: sfxPlay };
+  function sfxBtnPaint(){
+    $("sfx-icon").textContent = SFX.on ? "🔊" : "🔈";
+    $("btn-sfx").classList.toggle("muted", !SFX.on);
+  }
+  $("btn-sfx").addEventListener("click", function(){
+    SFX.on = !SFX.on;
+    if (SFX.on) sfxPlay("pop");
+    sfxBtnPaint();
+  });
+  document.addEventListener("pointerdown", function(){ if (SFX.on) sfxEnsure(); });
 
   /* ---------- Música de terror (Web Audio, sin archivos) ---------- */
   var Music = { ctx:null, master:null, on:true, started:false, noteTimer:null };
@@ -1062,6 +1208,7 @@
 
   renderSetup();
   musicBtnPaint();
+  sfxBtnPaint();
 })();
 </script>
 
@@ -1079,6 +1226,7 @@
     window.scrollTo(0,0);
   }
   function goHome(){ showScreen("screen-home"); }
+  function sfx(n){ try { if (window.SFX && window.SFX.play) window.SFX.play(n); } catch(e){} }
 
   var RITUALS = [
     { emoji:"🕯️", name:"El círculo de velas", desc:"En el salón, trece velas forman un círculo perfecto. Si todas se encienden a la vez, la casa respira tranquila… una hora más." },
@@ -1247,6 +1395,7 @@
     H.players.push(p);
     send(conn, { type:"welcome", id: p.id, code: H.code, name: p.name });
     if (navigator.vibrate) navigator.vibrate(30);
+    sfx("pop");
     paintLobby();
   }
   function hostHandleDisconnect(conn){
@@ -1345,6 +1494,7 @@
     var falsas = raw.filter(function(v){ return v.card === "falsa"; }).length;
     var success = (shadows + falsas) === 0;
     if (success) H.won++; else H.sabotaged++;
+    sfx(success ? "success" : (falsas > 0 && shadows === 0 ? "ghost" : "fail"));
     H.spyQueue = [];
     raw.forEach(function(v){
       if (v.power === "linterna"){
@@ -1425,7 +1575,7 @@
         if (mpTimerLeft <= 0){ disp.textContent = "¡A votar!"; }
         else { var m = Math.floor(mpTimerLeft/60), s = mpTimerLeft % 60; disp.textContent = m + ":" + (s < 10 ? "0" : "") + s; }
       }
-      if (mpTimerLeft <= 0){ stopMpTimer(); if (navigator.vibrate) navigator.vibrate([120,60,120]); var b = $("mp-btn2"); if (b) b.textContent = "▶ Iniciar el minuto"; }
+      if (mpTimerLeft <= 0){ stopMpTimer(); if (navigator.vibrate) navigator.vibrate([120,60,120]); sfx("bell"); var b = $("mp-btn2"); if (b) b.textContent = "▶ Iniciar el minuto"; }
     }, 1000);
   }
   function hostBeginVote(){
@@ -1498,6 +1648,7 @@
       else
         send(p.conn, { type:"notice", emoji: emoji, title: title, text: "Mirad la tablet para ver el resultado completo de la votación." });
     });
+    sfx(tie ? "ghost" : savedByAmulet ? "amulet" : (expelled && expelled.role === "poseido") ? "caught" : "door");
     var ended = hCheckEnd();
     hostShow({ score: true, emoji: emoji, title: title,
       body:'<p class="lead">' + text + '</p><div class="tally" style="text-align:left">' + tally + '</div>',
@@ -1517,6 +1668,7 @@
     stopMpTimer();
     H.phase = "over";
     var win = H.endReason === "rituals" || H.endReason === "expelled";
+    sfx(win ? "win" : "lose");
     var possessedNames = H.players.filter(function(p){ return p.role === "poseido"; }).map(function(p){ return p.name; }).join(" y ");
     var title = win ? "¡La casa está a salvo! 🏆" : "¡El espíritu gana! 👻";
     var text = (win
@@ -1607,6 +1759,7 @@
     if (!msg || !msg.type) return;
     if (msg.type === "welcome"){
       C.id = msg.id; C.name = msg.name;
+      sfx("pop");
       clWaiting("✅", "¡Estás dentro, " + msg.name + "!", "Estás en la sala <strong style='color:var(--ink)'>" + esc(msg.code.split("").join(" ")) + "</strong>. Mira la tablet: cuando estéis todos, el anfitrión empezará la partida y aquí verás tu rol en secreto.");
     } else if (msg.type === "error"){
       clShow("🚪", "No has podido entrar", '<p class="lead">' + esc(msg.msg) + '</p>', "", false);
@@ -1630,6 +1783,7 @@
         " El poseído era <strong style='color:var(--ink)'>" + esc(msg.possessed) + "</strong>.</p>" +
         '<p class="lead">Tu rol era: <strong style="color:var(--ink)">' + (msg.role === "poseido" ? "👻 Poseído" : "🕯️ Cazador") + "</strong>. Mira la tablet para la revancha.</p>", "", true);
       if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
+      sfx(msg.win ? "win" : "lose");
     }
   }
   function clientShowRole(msg){
@@ -1646,6 +1800,7 @@
     clShow("🔮", "Tu rol secreto", body,
       '<div class="btnrow"><button class="btn" id="cl-role-ok">🙈 Lo he memorizado</button></div>', true);
     if (possessed && navigator.vibrate) navigator.vibrate(180);
+    sfx(possessed ? "ghost" : "reveal");
     $("cl-role-ok").addEventListener("click", function(){
       clSend({ type:"ack", kind:"role" });
       clWaiting("🔒", "Rol guardado", "Atento/a a la tablet: el ritual empezará enseguida. Tu móvil te avisará cuando sea tu turno de jugar.");
@@ -1671,6 +1826,7 @@
           x.classList.toggle("selected", x.getAttribute("data-power") === selectedPower);
         });
         if (navigator.vibrate) navigator.vibrate(20);
+        sfx("blip");
       });
     });
     var lightBtn = '<button class="choice light" data-card="luz">' + ICON_LIGHT + '<span class="t">Carta de Luz</span><span class="d">Ayudas a completar el ritual. La casa gana fuerza.</span></button>';
@@ -1688,6 +1844,7 @@
       b.addEventListener("click", function(){
         clSend({ type:"missionChoice", card: b.getAttribute("data-card"), power: selectedPower });
         if (navigator.vibrate) navigator.vibrate(30);
+        sfx("card");
         clWaiting("🃏", "¡Carta enviada!", "Tu elección ya forma parte del ritual, mezclada con las demás. Mira la tablet para ver el resultado…");
       });
     });
@@ -1703,6 +1860,7 @@
       '<p class="lead">En este ritual, <strong style="color:var(--ink)">' + esc(msg.target) + "</strong> jugó " + cardTxt + "." + extra + '</p><p class="lead" style="font-size:.9rem">Guárdate la pista para la discusión. Y recuerda: jugar Luz no garantiza ser inocente; el poseído también sabe disimular.</p>',
       '<div class="btnrow"><button class="btn" id="cl-clue-ok">🙈 Pista memorizada</button></div>', true);
     if (navigator.vibrate) navigator.vibrate(60);
+    sfx("ping");
     $("cl-clue-ok").addEventListener("click", function(){
       clSend({ type:"ack", kind:"clue" });
       clWaiting("🔒", "Pista guardada", "Atento/a a la tablet: la partida continúa.");
@@ -1719,6 +1877,7 @@
       b.addEventListener("click", function(){
         clSend({ type:"vote", targetId: b.getAttribute("data-target") });
         if (navigator.vibrate) navigator.vibrate(30);
+        sfx("vote");
         clWaiting("🗳️", "¡Voto enviado!", "Tu voto ya cuenta en secreto. Mira la tablet para descubrir a quién expulsa la casa…");
       });
     });
