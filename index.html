@@ -326,6 +326,14 @@
     border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-weight:800}
   .mp-row .st{color:var(--muted); font-weight:700; white-space:nowrap; font-size:.92rem}
   .mp-row.off{opacity:.55}
+  /* ---------- Anfitrión móvil y avance automático ---------- */
+  .wait-line{background:rgba(255,179,64,.10); border:1px solid #6b4d12; color:#ffe1a8; border-radius:12px;
+    padding:11px 14px; font-weight:700; font-size:.95rem; margin-top:12px; line-height:1.5; text-align:left}
+  #cl-hostbar{background:rgba(255,179,64,.08); border:1.5px solid var(--candle2); border-radius:14px;
+    padding:14px; margin-bottom:16px; text-align:center}
+  .cl-host-title{font-weight:900; font-size:1.02rem}
+  .cl-host-waiting{color:var(--muted); font-weight:700; font-size:.92rem; line-height:1.5; margin-top:6px}
+  .cl-auto-line{color:#ffe1a8; font-weight:800; font-size:.95rem; margin-top:8px}
   .join-fields{display:grid; gap:14px; margin-top:8px}
   .join-fields label{font-size:.82rem; font-weight:800; color:var(--faint); display:block}
   .join-fields input{width:100%; margin-top:4px; background:#120b28; border:1.5px solid var(--line); border-radius:12px;
@@ -471,6 +479,7 @@
       <div class="hint" style="margin-top:16px">🏆 <strong>Nuevo · Liga familiar y más:</strong> la pantalla no se apaga durante la partida y el móvil vibra cuando te toca. Cada partida suma puntos de liga (ganar como cazador: <strong>3</strong>; ganar como poseído: <strong>5</strong>; acertar un voto contra el poseído: <strong>+1</strong>) y la clasificación se ve al final y en la sala de espera, lista para la revancha sin volver a unirse. Con 6 o más jugadores podéis activar los <strong>equipos de ritual</strong>, en la discusión aparecerá una <strong>pregunta al azar</strong> para animar el debate, y quien se atreva puede encender el <strong>susto final</strong> en Opciones.</div>
       <div class="hint" style="margin-top:16px">🃏 <strong>Nuevo · Cartas de roles y eventos:</strong> el Cazador, el Poseído y la Vidente ya tienen su propia carta ilustrada al revelar el rol, y cada evento de la casa (Viento, Campana, Espejo, Niebla y Susurros) se anuncia con su carta, en la tablet y en los móviles.</div>
       <div class="hint" style="margin-top:16px">🎭 <strong>Nuevo · Avatares y eventos:</strong> cada jugador elige su personaje (calabaza, fantasma, momia, esqueleto, gato negro, murciélago, zombi, hombre lobo, Frankenstein, búho, araña o cuervo — sin brujas ni vampiros) y le acompañará junto a su nombre en toda la partida. Y llegan dos eventos nuevos: <strong>Apagón</strong> 🌑 (sin poderes esa ronda, en cualquier partida) y <strong>Luna llena</strong> 🌕 (la Linterna espía a dos jugadores; solo entra en la baraja con más de 6 jugadores).</div>
+      <div class="hint" style="margin-top:16px">👑 <strong>Nuevo · Anfitrión móvil y avance automático:</strong> en el modo con móviles, el primer jugador en unirse es el <strong>anfitrión en su móvil</strong>: verá a quién se está esperando y tendrá el botón <strong>«▶ Seguir»</strong> para avanzar la partida igual que desde la tablet, sin que nadie se levante. Y si una fase de espera se atasca porque alguien se despista, <strong>a los 2 minutos avanza sola</strong> (con cuenta atrás visible en el último minuto): quien no haya confirmado contará con su valor por defecto, carta de Luz o voto en blanco.</div>
       <div class="btnrow">
         <button class="btn green" id="btn-host-create">📲 Crear partida con móviles (tablet = tablero)</button>
         <button class="btn" id="btn-start">🕯️ Empezar pasándoos la tablet</button>
@@ -716,6 +725,7 @@
       <h2 id="mp-title">Sala</h2>
       <div id="mp-body"></div>
       <div class="mp-progress" id="mp-progress"></div>
+      <div id="mp-wait" class="wait-line" style="display:none"></div>
       <div class="btnrow">
         <button class="btn" id="mp-btn">Continuar</button>
         <button class="btn ghost-btn" id="mp-btn2" style="display:none">Cancelar</button>
@@ -747,6 +757,12 @@
   <!-- ================= MODO CON MÓVILES: PANTALLA DEL JUGADOR (MÓVIL) ================= -->
   <section class="screen" id="screen-client">
     <div class="panel center">
+      <div id="cl-hostbar" style="display:none">
+        <div class="cl-host-title" id="cl-host-title"></div>
+        <div class="cl-host-waiting" id="cl-host-waiting"></div>
+        <div class="cl-auto-line" id="cl-auto-line" style="display:none"></div>
+        <div class="btnrow" id="cl-host-btnrow" style="display:none"><button class="btn green" id="cl-btn-seguir">▶ Seguir</button></div>
+      </div>
       <span class="big-emoji" id="cl-emoji">📱</span>
       <h2 id="cl-title">Conectando…</h2>
       <div id="cl-body"></div>
@@ -2792,6 +2808,7 @@
     if (o.btn2Label){ b2.style.display = ""; b2.textContent = o.btn2Label; H.onSecond = o.onSecond || null; }
     else { b2.style.display = "none"; H.onSecond = null; }
     showScreen("screen-host");
+    hAfterHostShow();
   }
   function hostRefresh(){
     if (!H) return;
@@ -2801,6 +2818,7 @@
       b.textContent = "🕯️ Empezar la partida (" + hConnected().length + "/8)";
       b.disabled = hConnected().length < 3;
     }
+    hBroadcastHostControl();
   }
   $("mp-btn").addEventListener("click", function(){ if (H && H.onMain) H.onMain(); });
   $("mp-btn2").addEventListener("click", function(){
@@ -2818,9 +2836,166 @@
     return function(){
       return H.players.map(function(p){
         var st = fn(p);
-        return '<div class="mp-row' + (p.connected ? "" : " off") + '"><span>' + esc(hPlayerLabel(p)) + (p.alive ? "" : " 👻") + '</span><span class="st">' + (p.connected ? st : "📴 Sin conexión") + '</span></div>';
+        return '<div class="mp-row' + (p.connected ? "" : " off") + '"><span>' + esc(hPlayerLabel(p)) + (H.hostId === p.id ? " 👑" : "") + (p.alive ? "" : " 👻") + '</span><span class="st">' + (p.connected ? st : "📴 Sin conexión") + '</span></div>';
       }).join("");
     };
+  }
+
+  /* ================================================================
+     ANFITRIÓN MÓVIL Y AVANCE AUTOMÁTICO (2 minutos)
+     El primer jugador que se une a la sala es el «anfitrión móvil» 👑:
+     en su teléfono aparece el botón «▶ Seguir» siempre que la tablet
+     esté esperando confirmaciones o mostrando un botón de continuar.
+     Pulsarlo equivale a pulsar ese botón en la tablet, forzando la
+     fase aunque falte alguien: quien no haya confirmado cuenta con su
+     valor por defecto (carta de Luz si no eligió, voto en blanco…).
+     Además, las fases de espera SIN temporizador propio avanzan solas
+     a los 2 minutos, con cuenta atrás visible en tablet y móviles
+     durante el último minuto. Discusión y voto quedan FUERA del avance
+     automático: ya tienen sus propios temporizadores (que terminan la
+     fase solos), aunque el anfitrión móvil sí puede forzarlos con
+     «Seguir» igual que haría en la tablet.
+     ================================================================ */
+  var WAIT_AUTO_SECS = 120;
+  var WAIT_AUTO_PHASES = { roles:true, round:true, teamPropose:true, teamVote:true, mission:true, result:true, spy:true, expulsion:true };
+  var WAIT_FORCE_PHASES = { roles:true, round:true, teamPropose:true, teamVote:true, mission:true, result:true, spy:true, expulsion:true, discuss:true, vote:true };
+  var WAIT_LABELS = { roles:"confirmar los roles", round:"empezar el ritual", teamPropose:"proponer el equipo", teamVote:"votar el equipo", mission:"elegir la carta del ritual", result:"continuar tras el ritual", spy:"leer las pistas de linterna", expulsion:"continuar tras la expulsión", discuss:"terminar la discusión", vote:"votar la expulsión" };
+  var mpWaitTimerId = null, mpWaitLastLeft = -1;
+  /* Anfitrión efectivo: el designado (primer jugador en unirse); si está
+     sin conexión, el primer jugador conectado hereda el mando para que
+     la partida nunca se quede sin «Seguir» disponible. */
+  function hEffHost(){
+    if (!H) return null;
+    var hp = null;
+    H.players.forEach(function(p){ if (p.id === H.hostId) hp = p; });
+    if (hp && hp.connected) return hp;
+    var c = hConnected();
+    return c.length ? c[0] : hp;
+  }
+  function hWaitingNames(){
+    if (!H) return [];
+    return Object.keys(H.pending || {}).map(function(id){
+      var pl = null;
+      H.players.forEach(function(x){ if (x.id === id) pl = x; });
+      return pl ? hPlayerLabel(pl) : "";
+    }).filter(function(s){ return !!s; });
+  }
+  function hWaitInfo(){
+    if (!H || !WAIT_FORCE_PHASES[H.phase]) return null;
+    return { phase: H.phase, label: WAIT_LABELS[H.phase] || "continuar", waiting: hWaitingNames() };
+  }
+  /* Cada pantalla nueva del anfitrión abre su ventana de espera de 2
+     minutos (solo en fases sin temporizador propio) y avisa a los
+     móviles de quién es el anfitrión y a quién se está esperando. */
+  function hAfterHostShow(){
+    if (!H) return;
+    H.waitDeadline = WAIT_AUTO_PHASES[H.phase] ? Date.now() + WAIT_AUTO_SECS * 1000 : 0;
+    mpWaitLastLeft = -1;
+    hPaintWait(null);
+    hStartWaitLoop();
+    hBroadcastHostControl();
+  }
+  function hBroadcastHostControl(){
+    if (!H) return;
+    var info = hWaitInfo();
+    var eff = hEffHost();
+    H.players.forEach(function(p){
+      if (!p.conn) return;
+      send(p.conn, { type:"hostControl", isHost: !!(eff && p.id === eff.id),
+                     hostName: eff ? hPlayerLabel(eff) : "",
+                     canAdvance: !!info, phase: info ? info.phase : "",
+                     phaseLabel: info ? info.label : "", waiting: info ? info.waiting : [] });
+    });
+  }
+  function hBroadcastWaitTick(left){
+    if (!H) return;
+    var w = hWaitingNames();
+    H.players.forEach(function(p){ if (p.conn) send(p.conn, { type:"waitTick", left: left, waiting: w }); });
+  }
+  function hPaintWait(left){
+    var el = $("mp-wait");
+    if (!el) return;
+    if (left === null || left === undefined){ el.style.display = "none"; el.innerHTML = ""; return; }
+    var eff = hEffHost();
+    el.style.display = "block";
+    el.innerHTML = "⏳ <strong>Avance automático en " + hFmtSecs(left) + "</strong>: si nadie confirma, la partida seguirá sola y quien falte contará con su valor por defecto (carta de Luz, voto en blanco…)." +
+      (eff ? " El anfitrión móvil, <strong>" + esc(hPlayerLabel(eff)) + "</strong> 👑, puede pulsar «▶ Seguir» en su móvil para avanzar ya, sin tocar esta tablet." : "");
+  }
+  function hStartWaitLoop(){ if (!mpWaitTimerId) mpWaitTimerId = setInterval(hWaitTick, 1000); }
+  function hStopWaitLoop(){ if (mpWaitTimerId){ clearInterval(mpWaitTimerId); mpWaitTimerId = null; } mpWaitLastLeft = -1; }
+  function hWaitTick(){
+    if (!H){ hStopWaitLoop(); return; }
+    if (!WAIT_AUTO_PHASES[H.phase] || !H.waitDeadline){
+      if (mpWaitLastLeft !== -1){ mpWaitLastLeft = -1; hPaintWait(null); hBroadcastWaitTick(null); }
+      return;
+    }
+    var left = Math.ceil((H.waitDeadline - Date.now()) / 1000);
+    if (left <= 0){
+      H.waitDeadline = 0; mpWaitLastLeft = -1;
+      hPaintWait(null); hBroadcastWaitTick(null);
+      hForceAdvance("auto");
+      return;
+    }
+    if (left <= 60){ mpWaitLastLeft = left; hPaintWait(left); hBroadcastWaitTick(left); }
+    else if (mpWaitLastLeft !== -1){ mpWaitLastLeft = -1; hPaintWait(null); hBroadcastWaitTick(null); }
+  }
+  /* Avanzar la fase a la fuerza, igual que pulsando el botón principal
+     de la tablet. Los jugadores pendientes reciben su valor por defecto:
+     en el ritual, carta de Luz sin poder; en la votación, voto en
+     blanco; en el voto de equipo cuentan solo los votos ya emitidos;
+     si el líder no propone, el liderazgo pasa al siguiente. */
+  function hForceAdvance(source){
+    if (!H || H._forcing) return;
+    if (!hWaitInfo()) return;
+    H._forcing = true;
+    try {
+      switch (H.phase){
+        case "roles":
+          H.pending = {};
+          hostRoundIntro();
+          break;
+        case "round":
+          hostBeginMissionEntry();
+          break;
+        case "teamPropose":
+          H.pending = {};
+          H.teamLeaderPos++;
+          hostTeamPropose();
+          break;
+        case "teamVote":
+          H.pending = {};
+          hostResolveTeamVote();
+          break;
+        case "mission":
+          Object.keys(H.pending).forEach(function(id){
+            var pl = null;
+            H.players.forEach(function(x){ if (x.id === id) pl = x; });
+            if (pl && pl.alive) H.missionVotes.push({ player: pl, card: "luz", power: null });
+          });
+          H.pending = {};
+          hostRevealMission();
+          break;
+        case "result":
+          hostResultNext();
+          break;
+        case "spy":
+          H.pending = {};
+          proceedAfterMission();
+          break;
+        case "expulsion":
+          if (hCheckEnd()) hostGameOver(); else { H.round++; hostRoundIntro(); }
+          break;
+        case "discuss":
+          hostAfterDiscuss();
+          break;
+        case "vote":
+          H.blankVotes = (H.blankVotes || 0) + Object.keys(H.pending).length;
+          H.pending = {};
+          stopMpVoteTimer();
+          hostRevealExpulsion();
+          break;
+      }
+    } finally { H._forcing = false; }
   }
 
   /* ---------- Crear la sala ---------- */
@@ -2840,7 +3015,7 @@
           league: {}, leagueAwarded: false,
           teamLeaderPos: 0, teamMembers: null, teamRejects: 0, teamForced: false, teamVotes: null,
           curSpied: {}, curVotes: [], prevSpied: {}, prevVotes: [],
-          discussTotal: 60, voteTotal: 20 };
+          discussTotal: 60, voteTotal: 20, hostId: null, waitDeadline: 0 };
     /* Latido: un «ping» cada 15 s a cada móvil mantiene despierta la
        conexión WebRTC y detecta antes los cortes. */
     H.heartbeat = setInterval(function(){
@@ -2907,6 +3082,7 @@
       '</div><p class="lead" style="margin-top:10px; font-size:.88rem">La música, los efectos y la voz del narrador se controlan con los botones de abajo a la derecha de esta tablet.</p></div>';
     hostShow({ emoji:"📲", title:"¡La sala está abierta!",
       body:'<p class="lead">Cada jugador se une desde su propio móvil: <strong style="color:var(--ink)">escaneando el QR</strong> o escribiendo el código de la sala.</p>' +
+           '<p class="lead">👑 El <strong style="color:var(--ink)">primer jugador en unirse</strong> será el <strong style="color:var(--ink)">anfitrión móvil</strong>: en su teléfono tendrá el botón «▶ Seguir» para avanzar la partida sin tocar la tablet. Y si una fase de espera se atasca, <strong style="color:var(--ink)">a los 2 minutos avanza sola</strong>.</p>' +
            hostQrHTML() +
            '<p class="lead center" style="margin-top:10px">La tablet se queda aquí, en el centro: es el tablero. Todo lo secreto (rol, cartas, voto) lo verá cada uno solo en su móvil. Cuando estéis todos, de 3 a 8, empieza la partida.</p>' + opts +
            '<div style="text-align:left">' + hLeagueHTML("🏆 Liga familiar · clasificación de la sala") + '</div>',
@@ -2928,7 +3104,7 @@
     if (vEl) vEl.addEventListener("change", function(){ if (H) H.settings.vote = parseInt(vEl.value, 10) || 20; });
   }
   function closeHost(){
-    stopMpTimer(); stopMpVoteTimer();
+    stopMpTimer(); stopMpVoteTimer(); hStopWaitLoop();
     if (H && H.heartbeat){ clearInterval(H.heartbeat); H.heartbeat = null; }
     if (H){
       H.players.forEach(function(p){ send(p.conn, { type:"closed" }); try { if (p.conn) p.conn.close(); } catch(e){} });
@@ -2958,6 +3134,10 @@
         hostHandleVote(p, msg);
       } else if (msg.type === "voteBlank"){
         hostHandleVoteBlank(p);
+      } else if (msg.type === "forceAdvance"){
+        /* Solo el anfitrión móvil puede forzar el avance de la fase. */
+        var effH = hEffHost();
+        if (effH && effH.id === p.id) hForceAdvance("host");
       }
     });
     conn.on("close", function(){ hostHandleDisconnect(conn); });
@@ -2978,7 +3158,7 @@
       returning.conn = conn;
       returning.connected = true;
       if (avatarId) returning.avatar = avatarId;
-      send(conn, { type:"welcome", id: returning.id, code: H.code, name: returning.name, avatar: returning.avatar });
+      send(conn, { type:"welcome", id: returning.id, code: H.code, name: returning.name, avatar: returning.avatar, isHost: returning.id === H.hostId });
       if (navigator.vibrate) navigator.vibrate(30);
       sfx("pop");
       hostResyncPlayer(returning);
@@ -3002,7 +3182,10 @@
               role: "cazador", alive: true, linterna: true, amuleto: true, falsa: true, espejo: true, vidente: false, protegido: false,
               stats: { correct: 0, received: 0 } };
     H.players.push(p);
-    send(conn, { type:"welcome", id: p.id, code: H.code, name: p.name, avatar: p.avatar });
+    /* El primer jugador que se une a la sala es el anfitrión móvil 👑:
+       en su teléfono tendrá el botón «▶ Seguir» durante la partida. */
+    if (!H.hostId) H.hostId = p.id;
+    send(conn, { type:"welcome", id: p.id, code: H.code, name: p.name, avatar: p.avatar, isHost: p.id === H.hostId });
     if (navigator.vibrate) navigator.vibrate(30);
     sfx("pop");
     paintLobby();
@@ -3069,6 +3252,7 @@
     p.connected = false;
     if (H.phase === "lobby"){
       H.players = H.players.filter(function(x){ return x !== p; });
+      if (H.hostId === p.id) H.hostId = H.players.length ? H.players[0].id : null;
       paintLobby();
       return;
     }
@@ -3761,6 +3945,47 @@
   function clWaiting(emoji, title, text){
     clShow(emoji, title, '<p class="lead">' + text + '</p>', "", true);
   }
+  /* ---------- Barra del anfitrión móvil (persistente sobre las
+     pantallas del jugador): muestra a quién se está esperando, la
+     cuenta atrás del avance automático en su último minuto y, solo en
+     el móvil del anfitrión 👑, el botón «▶ Seguir». Vive fuera de
+     cl-body/cl-actions para que clShow no la borre al cambiar de
+     pantalla. ---------- */
+  function clPaintHostBar(){
+    var bar = $("cl-hostbar");
+    if (!bar) return;
+    var hc = C ? C.hostCtrl : null;
+    var left = C ? C.waitLeft : null;
+    var showBtn = !!(hc && hc.isHost && hc.canAdvance);
+    var showCount = (typeof left === "number" && left <= 60 && left > 0);
+    if (!showBtn && !showCount){ bar.style.display = "none"; return; }
+    bar.style.display = "block";
+    $("cl-host-title").innerHTML = showBtn
+      ? "👑 Eres el <strong>anfitrión móvil</strong>"
+      : "👑 Anfitrión móvil" + (hc && hc.hostName ? ": " + esc(hc.hostName) : "");
+    var w = (hc && hc.waiting && hc.waiting.length) ? hc.waiting : ((C && C.waitWaiting) || []);
+    $("cl-host-waiting").innerHTML = showBtn
+      ? (w.length
+          ? "Esperando a: <strong>" + esc(w.join(", ")) + "</strong>" + (hc.phaseLabel ? " (" + esc(hc.phaseLabel) + ")" : "") + ". Si alguien se despista, pulsa «Seguir»: la partida avanzará con los valores por defecto (carta de Luz, voto en blanco…)."
+          : "La tablet está esperando para continuar" + (hc.phaseLabel ? " (" + esc(hc.phaseLabel) + ")" : "") + ". Pulsa «Seguir» y avanzará igual que si lo pulsaras en la tablet, sin levantarte.")
+      : (w.length ? "Esperando a: " + esc(w.join(", ")) : "");
+    $("cl-host-btnrow").style.display = showBtn ? "" : "none";
+    var al = $("cl-auto-line");
+    if (showCount){
+      al.style.display = "block";
+      al.innerHTML = "⏳ Avance automático en <strong>" + hFmtSecs(left) + "</strong>: si nadie confirma, la partida seguirá sola.";
+    } else al.style.display = "none";
+  }
+  $("cl-btn-seguir").addEventListener("click", function(){
+    if (!C) return;
+    clSend({ type:"forceAdvance" });
+    if (navigator.vibrate) navigator.vibrate(40);
+    sfx("vote");
+    var b = $("cl-btn-seguir");
+    b.disabled = true;
+    b.textContent = "⏳ Avanzando…";
+    setTimeout(function(){ b.disabled = false; b.textContent = "▶ Seguir"; }, 1200);
+  });
   function clSend(msg){ if (C && C.conn) send(C.conn, msg); }
 
   /* Selector de avatar en la pantalla de unión: rejilla de personajes
@@ -3806,7 +4031,8 @@
     joinStatus("🔮 Llamando a la puerta de la casa…");
     if (C && C.peer){ try { C.peer.destroy(); } catch(e){} }
     C = { name: name, code: code, id: null, avatar: joinAvatar, peer: null, conn: null,
-          reconnecting: false, attempts: 0, reconnectTimer: null, intentional: false, everJoined: false };
+          reconnecting: false, attempts: 0, reconnectTimer: null, intentional: false, everJoined: false,
+          hostCtrl: null, waitLeft: null, waitWaiting: [] };
     clientConnect();
   });
 
@@ -3922,11 +4148,24 @@
       sfx("pop");
       clWaiting("✅", "¡Estás dentro, " + hAvatarEmojiOf(C) + " " + msg.name + "!", "Estás en la sala <strong style='color:var(--ink)'>" + esc(msg.code.split("").join(" ")) + "</strong> con tu avatar <strong style='color:var(--ink)'>" + esc(hAvatarEmojiOf(C)) + "</strong>. Mira la tablet: cuando estéis todos, el anfitrión empezará la partida y aquí verás tu rol en secreto.");
     } else if (msg.type === "error"){
+      if (C){ C.hostCtrl = null; C.waitLeft = null; clPaintHostBar(); }
       clShow("🚪", "No has podido entrar", '<p class="lead">' + esc(msg.msg) + '</p>', "", false);
       if (C){ C.intentional = true; if (C.reconnectTimer){ clearTimeout(C.reconnectTimer); C.reconnectTimer = null; } try { if (C.peer) C.peer.destroy(); } catch(e){} C = null; }
     } else if (msg.type === "closed"){
+      if (C){ C.hostCtrl = null; C.waitLeft = null; clPaintHostBar(); }
       clShow("👋", "La sala se ha cerrado", '<p class="lead">La tablet ha cerrado la partida. ¡Gracias por jugar!</p>', "", false);
       if (C){ C.intentional = true; if (C.reconnectTimer){ clearTimeout(C.reconnectTimer); C.reconnectTimer = null; } try { if (C.peer) C.peer.destroy(); } catch(e){} C = null; }
+    } else if (msg.type === "hostControl"){
+      /* La tablet dice quién es el anfitrión móvil, si la partida está
+         esperando y a quién: se pinta la barra persistente. */
+      C.hostCtrl = { isHost: !!msg.isHost, hostName: msg.hostName || "", canAdvance: !!msg.canAdvance,
+                     phaseLabel: msg.phaseLabel || "", waiting: msg.waiting || [] };
+      clPaintHostBar();
+    } else if (msg.type === "waitTick"){
+      /* Cuenta atrás del avance automático (último minuto). */
+      C.waitLeft = (typeof msg.left === "number") ? msg.left : null;
+      if (msg.waiting) C.waitWaiting = msg.waiting;
+      clPaintHostBar();
     } else if (msg.type === "role"){
       clientShowRole(msg);
     } else if (msg.type === "teamPropose"){
