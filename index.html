@@ -30,7 +30,10 @@
     min-height:100vh; -webkit-tap-highlight-color: transparent;
   }
   button, input, [role="button"]{ min-height:48px; }
-  .wrap{max-width:880px; margin:0 auto; padding:0 16px 56px}
+  .wrap{max-width:880px; margin:0 auto; padding:0 16px 56px; position:relative; z-index:1}
+  body::after{content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:radial-gradient(120% 90% at 50% 0%, transparent 52%, rgba(0,0,0,.55) 100%)}
+  ::selection{background:rgba(154,123,255,.45)}
 
   /* ---------- Hero ---------- */
   .hero{position:relative; margin:0 -16px; overflow:hidden}
@@ -40,8 +43,11 @@
   .hero-text h1{
     font-family:"Creepster", cursive; font-weight:400; letter-spacing:.04em;
     font-size:clamp(2.3rem, 8.5vw, 4.2rem); line-height:.95; margin:0;
-    color:#fff; text-shadow:0 3px 0 rgba(60,20,110,.55), 0 10px 34px rgba(0,0,0,.75);
+    color:#fff; text-shadow:0 3px 0 rgba(60,20,110,.55), 0 10px 34px rgba(0,0,0,.75), 0 0 34px rgba(255,179,64,.28);
+    animation:candleGlow 3.4s ease-in-out infinite;
   }
+  @keyframes candleGlow{0%,100%{text-shadow:0 3px 0 rgba(60,20,110,.55), 0 10px 34px rgba(0,0,0,.75), 0 0 26px rgba(255,179,64,.20)} 50%{text-shadow:0 3px 0 rgba(60,20,110,.55), 0 10px 34px rgba(0,0,0,.75), 0 0 44px rgba(255,179,64,.42)}}
+  @media (prefers-reduced-motion: reduce){ .hero-text h1{animation:none} }
   .hero-text h1 .q{color:var(--ghost)}
   .hero-text p{margin:8px auto 0; max-width:560px; color:#e9e1ff; font-weight:700; font-size:clamp(.98rem,2.6vw,1.12rem); text-shadow:0 2px 10px rgba(0,0,0,.8)}
   .tagrow{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px}
@@ -54,7 +60,10 @@
   @keyframes rise{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
   @media (prefers-reduced-motion: reduce){ .screen{animation:none} *{transition:none !important} }
   .panel{background:linear-gradient(180deg, var(--panel2), var(--panel)); border:1px solid var(--line);
-    border-radius:var(--radius); padding:22px; margin-top:20px; box-shadow:0 18px 40px rgba(0,0,0,.35)}
+    border-radius:var(--radius); padding:22px; margin-top:20px; position:relative;
+    box-shadow:0 18px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07), 0 0 0 1px rgba(0,0,0,.25), 0 0 42px rgba(90,50,180,.10)}
+  .panel::before{content:""; position:absolute; top:-1px; left:26px; right:26px; height:3px; border-radius:0 0 6px 6px;
+    background:linear-gradient(90deg, transparent, rgba(255,179,64,.55), rgba(154,123,255,.55), transparent)}
   .panel h2{font-size:1.45rem; margin:0 0 8px; font-weight:900; line-height:1.15}
   .panel h3{margin:0 0 6px; font-size:1.08rem; font-weight:900}
   .lead{color:var(--muted); font-weight:600; line-height:1.55; margin:0 0 14px}
@@ -143,6 +152,14 @@
     border:2px solid var(--line); background:#170f31; color:var(--ink); transition:transform .12s ease, border-color .12s ease;
   }
   .choice:active{transform:scale(.98)}
+  .choice:hover{transform:translateY(-2px)}
+  .vote-btn{transition:transform .12s ease, border-color .12s ease}
+  .vote-btn:hover{transform:translateY(-2px)}
+  .mini-card{box-shadow:0 8px 22px rgba(0,0,0,.4)}
+  .mini-card.luz{box-shadow:0 8px 22px rgba(0,0,0,.4), 0 0 18px rgba(255,179,64,.25)}
+  .mini-card.sombra{box-shadow:0 8px 22px rgba(0,0,0,.4), 0 0 18px rgba(255,93,122,.22)}
+  .score .box{background:linear-gradient(180deg, var(--panel2), var(--panel)); box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .role-card{box-shadow:0 14px 34px rgba(0,0,0,.45)}
   .choice svg{width:52px; height:52px; margin-bottom:8px}
   .choice .t{font-weight:900; font-size:1.2rem; display:block}
   .choice .d{color:var(--muted); font-weight:600; font-size:.92rem; display:block; margin-top:4px; line-height:1.45}
@@ -161,6 +178,12 @@
 
   /* ---------- Vote ---------- */
   .timer{font-size:2.4rem; font-weight:900; font-variant-numeric:tabular-nums; text-align:center; margin:8px 0}
+  .timer.urgent{color:var(--danger); animation:urgentPulse .5s ease-in-out infinite alternate}
+  @keyframes urgentPulse{from{transform:scale(1)} to{transform:scale(1.07)}}
+  @media (prefers-reduced-motion: reduce){ .timer.urgent{animation:none} }
+  .timerbar{height:10px; background:#120b28; border:1px solid var(--line); border-radius:99px; overflow:hidden; margin:10px auto 4px; max-width:440px}
+  .timerbar-fill{height:100%; width:100%; background:linear-gradient(90deg, var(--teal), var(--candle)); transition:width 1s linear}
+  .timerbar-fill.low{background:linear-gradient(90deg, var(--danger), #ff8a3d)}
   .vote-grid{display:grid; gap:10px; margin-top:14px}
   @media(min-width:560px){ .vote-grid{grid-template-columns:1fr 1fr} }
   .vote-btn{background:#170f31; border:2px solid var(--line); color:var(--ink); border-radius:14px; padding:16px;
@@ -237,7 +260,28 @@
     color:var(--ink); font-family:inherit; font-size:1.05rem; font-weight:700; padding:12px 14px; min-height:52px}
   .join-fields input:focus{outline:2px solid var(--violet); outline-offset:1px; border-color:var(--violet)}
   #join-code{text-transform:uppercase; text-align:center; font-size:1.7rem; letter-spacing:.3em; font-weight:900}
-  .cl-leave{margin-top:10px}
+  .cl-leave{margin-top:36px; text-align:center}
+  .leave-small{
+    background:none; border:none; box-shadow:none; cursor:pointer; font-family:inherit;
+    color:var(--faint); font-size:.82rem; font-weight:700; text-decoration:underline;
+    text-underline-offset:3px; min-height:36px; padding:6px 12px; width:auto;
+  }
+  .leave-small:active{transform:none; color:var(--muted)}
+
+  /* ---------- Modal de confirmación (salir / cerrar sala) ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; z-index:90; background:rgba(5,2,14,.78);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-box{
+    background:linear-gradient(180deg, var(--panel2), var(--panel)); border:1px solid var(--line);
+    border-radius:var(--radius); padding:24px; max-width:420px; width:100%;
+    box-shadow:0 24px 60px rgba(0,0,0,.6); text-align:center;
+  }
+  .modal-box p{color:var(--muted); font-weight:700; line-height:1.55; margin:0 0 6px; font-size:1.02rem}
+  .room-code{animation:codeGlow 2.8s ease-in-out infinite}
+  @keyframes codeGlow{0%,100%{box-shadow:0 0 0 rgba(255,179,64,0)} 50%{box-shadow:0 0 30px rgba(255,179,64,.22)}}
+  @media (prefers-reduced-motion: reduce){ .room-code{animation:none} }
 
   .foot{margin-top:26px; text-align:center; color:var(--faint); font-size:.85rem; font-weight:600; line-height:1.6}
   .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
@@ -269,13 +313,13 @@
         <div class="step"><div class="n">1</div><p><strong>Roles secretos.</strong> Cada jugador mira su carta en privado. Casi todos sois cazadores… pero 1 o 2 estáis poseídos.</p></div>
         <div class="step"><div class="n">2</div><p><strong>El ritual.</strong> En cada ronda, cada jugador aporta en secreto una carta al ritual… y puede activar uno de sus poderes. Ya no es solo «Luz o Sombra».</p></div>
         <div class="step"><div class="n">3</div><p><strong>El sabotaje.</strong> Si aparece aunque sea una Sombra, el ritual fracasa. ¿Quién ha sido? Discutid y acusad sin piedad.</p></div>
-        <div class="step"><div class="n">4</div><p><strong>La expulsión.</strong> Tras un ritual fallido, votáis en secreto a quién expulsar de la casa. ¡Si acertáis con el poseído, ganáis!</p></div>
+        <div class="step"><div class="n">4</div><p><strong>La expulsión.</strong> Tras un ritual fallido, discutís 1 minuto y votáis en secreto a quién expulsar. Cada voto tiene 20 segundos: quien no vote a tiempo, vota en blanco. ¡Si acertáis con el poseído, ganáis!</p></div>
       </div>
       <h3 style="margin-top:20px">⚡ Vuestros poderes (1 uso por partida cada uno)</h3>
       <p class="lead">En tu turno del ritual, además de tu carta, puedes activar <strong style="color:var(--ink)">un</strong> poder. Gastarlo pronto o guardarlo para el momento clave… esa es la decisión.</p>
       <div class="powers">
         <div class="power"><div class="ic">🔦</div><div><strong>Linterna espía</strong><p>Al acabar el ritual, eliges a qué jugador espiar y la tablet te chiva en secreto la carta que jugó ese jugador. Ojo: una Luz no garantiza que sea inocente… el poseído también disimula.</p></div></div>
-        <div class="power"><div class="ic">🧿</div><div><strong>Amuleto protector</strong><p>Si en la próxima expulsión eres el más votado, el amuleto te salva y esa noche no sale nadie. Perfecto si sospechas que van a por ti.</p></div></div>
+        <div class="power"><div class="ic">🧿</div><div><strong>Amuleto protector</strong><p>Si en la expulsión de <strong>esta misma ronda</strong> eres el más votado, el amuleto te salva y esa noche no sale nadie. Pero ojo: <strong>solo dura una ronda</strong>. Si la ronda termina sin expulsión, el amuleto se desvanece y lo pierdes. Perfecto si sospechas que van a por ti… ahora.</p></div></div>
         <div class="power"><div class="ic">👻</div><div><strong>Falsa Luz (solo el poseído)</strong><p>Una carta tramposa: al revelarse parece Luz, pero sabotea el ritual igual que una Sombra. El ritual fracasa «sin sombras» y todos se vuelven locos.</p></div></div>
         <div class="power"><div class="ic">👥</div><div><strong>Modo trío (3 jugadores)</strong><p>¿Sois solo 3? Ya nadie tiene que hacer de dos jugadores: partida rápida de 2 cazadores contra 1 poseído, sin ventaja para nadie.</p></div></div>
       </div>
@@ -412,10 +456,11 @@
     <div class="panel center">
       <span class="big-emoji">🗣️👀</span>
       <h2>¡A discutir!</h2>
-      <p class="lead">Alguien ha metido una Sombra en el ritual. Hablad en voz alta: ¿quién actúa raro? ¿Quién se ríe demasiado? Tenéis 1 minuto antes de votar la expulsión.</p>
+      <p class="lead">Alguien ha metido una Sombra en el ritual. Hablad en voz alta: ¿quién actúa raro? ¿Quién se ríe demasiado? Tenéis 1 minuto: <strong style="color:var(--ink)">cuando la cuenta atrás llegue a cero, pasaréis a votar automáticamente</strong>.</p>
       <div class="timer" id="timer-display">1:00</div>
+      <div class="timerbar"><div class="timerbar-fill" id="timer-bar"></div></div>
       <div class="btnrow row">
-        <button class="btn ghost-btn" id="btn-timer">▶ Iniciar el minuto</button>
+        <button class="btn ghost-btn" id="btn-timer">⏸ Pausar</button>
         <button class="btn red" id="btn-to-vote">🗳️ Ir a votar la expulsión</button>
       </div>
     </div>
@@ -426,7 +471,9 @@
     <div class="panel">
       <p class="lead center" style="margin:0">Voto secreto de <strong id="vote-player-name" style="color:var(--ink)"></strong></p>
       <h2 class="center" style="margin-top:8px">¿A quién expulsamos de la casa?</h2>
-      <p class="lead center">Si el más votado es el poseído, los cazadores estarán más cerca de ganar. Si es inocente… saldrá de la partida.</p>
+      <p class="lead center">Si el más votado es el poseído, los cazadores estarán más cerca de ganar. Si es inocente… saldrá de la partida. <strong style="color:var(--ink)">Tienes 20 segundos: si no votas, tu voto será en blanco.</strong></p>
+      <div class="timer" id="vote-timer-display" style="font-size:1.7rem; margin:4px 0 0">0:20</div>
+      <div class="timerbar"><div class="timerbar-fill" id="vote-bar"></div></div>
       <div class="vote-grid" id="vote-options"></div>
     </div>
   </section>
@@ -503,11 +550,22 @@
       <h2 id="cl-title">Conectando…</h2>
       <div id="cl-body"></div>
       <div id="cl-actions"></div>
-      <div class="btnrow cl-leave" id="cl-leave-row" style="display:none">
-        <button class="btn ghost-btn" id="btn-cl-leave">Salir de la sala</button>
+      <div class="cl-leave" id="cl-leave-row" style="display:none">
+        <button class="leave-small" id="btn-cl-leave">salir de la sala</button>
       </div>
     </div>
   </section>
+
+  <div class="modal-overlay" id="confirm-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="confirm-text">
+    <div class="modal-box">
+      <span class="big-emoji">🚪</span>
+      <p id="confirm-text">¿Seguro?</p>
+      <div class="btnrow row">
+        <button class="btn red" id="confirm-yes">Sí</button>
+        <button class="btn ghost-btn" id="confirm-no">Cancelar</button>
+      </div>
+    </div>
+  </div>
 
   <div class="sound-bar">
     <button class="music-btn" id="btn-voice" aria-label="Activar o silenciar la voz del narrador de terror"><span id="voice-icon">🎙️</span><span>Voz</span></button>
@@ -701,6 +759,9 @@
 
   /* ---------- Rondas y rituales ---------- */
   function startRound(){
+    /* El amuleto solo dura la ronda en que se activa: al empezar una ronda
+       nueva, cualquier protección que quedara de la anterior se desvanece. */
+    if (G) G.players.forEach(function(p){ p.protegido = false; });
     paintScoreboards();
     var r = RITUALS[(G.round - 1) % RITUALS.length];
     $("round-badge").textContent = "Ronda " + G.round + " de 5";
@@ -733,7 +794,7 @@
     var pbox = $("mission-powers");
     pbox.innerHTML =
       '<button class="power-toggle" data-power="linterna"' + (p.linterna ? "" : " disabled") + '><span class="ic">🔦</span><span><span class="pt">Linterna espía' + (p.linterna ? "" : " · ya usada") + '</span><span class="pd">Al acabar el ritual, elegirás a qué jugador espiar y verás en secreto la carta que jugó.</span></span></button>' +
-      '<button class="power-toggle" data-power="amuleto"' + (p.amuleto ? "" : " disabled") + '><span class="ic">🧿</span><span><span class="pt">Amuleto protector' + (p.amuleto ? "" : " · ya usado") + '</span><span class="pd">Si en la próxima expulsión eres el más votado, te salva y no sale nadie.</span></span></button>';
+      '<button class="power-toggle" data-power="amuleto"' + (p.amuleto ? "" : " disabled") + '><span class="ic">🧿</span><span><span class="pt">Amuleto protector' + (p.amuleto ? "" : " · ya usado") + '</span><span class="pd">Si en la expulsión de esta ronda eres el más votado, te salva y no sale nadie. Solo dura esta ronda: si no hay expulsión, lo pierdes.</span></span></button>';
     pbox.querySelectorAll("[data-power]").forEach(function(b){
       b.addEventListener("click", function(){
         var pw = b.getAttribute("data-power");
@@ -858,8 +919,9 @@
   }
   function showSpyClue(){
     var q = G.spyPick;
+    /* La Falsa Luz se disfraza de Luz también ante la linterna: la pista dice
+       «Luz», nunca revela que era la carta tramposa. Si no, sería demasiado obvio. */
     var cardTxt = q.card === "sombra" ? "<strong style='color:#ff9db1'>una carta de SOMBRA 🌑</strong>"
-      : q.card === "falsa" ? "<strong style='color:#a9f7cd'>su Falsa Luz 👻 (parecía Luz, pero saboteaba)</strong>"
       : "<strong style='color:#ffd88a'>una carta de Luz 🕯️</strong>";
     var extra = "";
     if (q.power === "amuleto") extra = " Además, activó su 🧿 Amuleto: en la próxima expulsión no podrá salir.";
@@ -871,35 +933,89 @@
   }
   $("btn-spy-next").addEventListener("click", function(){ G.spyIdx++; nextSpyPass(); });
 
-  /* ---------- Discusión con temporizador ---------- */
+  /* ---------- Discusión con temporizador ----------
+     El minuto arranca solo al entrar en la pantalla y, al agotarse, la
+     partida pasa automáticamente a la votación. */
   var timerId = null, timerLeft = 60;
-  function stopTimer(){ if (timerId){ clearInterval(timerId); timerId = null; } $("btn-timer").textContent = "▶ Iniciar el minuto"; }
+  function stopTimer(){ if (timerId){ clearInterval(timerId); timerId = null; } $("btn-timer").textContent = "▶ Reanudar el minuto"; }
   function paintTimer(){
     var m = Math.floor(timerLeft / 60), s = timerLeft % 60;
-    $("timer-display").textContent = m + ":" + (s < 10 ? "0" : "") + s;
+    var d = $("timer-display");
+    d.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+    d.classList.toggle("urgent", timerLeft <= 10 && timerLeft > 0);
+    var bar = $("timer-bar");
+    if (bar){ bar.style.width = Math.max(0, timerLeft / 60 * 100) + "%"; bar.classList.toggle("low", timerLeft <= 10); }
   }
-  function showDiscuss(){ timerLeft = 60; paintTimer(); stopTimer(); narrate("Alguien ha saboteado el ritual. Es hora de discutir… ¿quién de vosotros miente?"); show("screen-discuss"); }
-  $("btn-timer").addEventListener("click", function(){
-    if (timerId){ stopTimer(); return; }
+  function startDiscussTimer(){
+    stopTimer();
     $("btn-timer").textContent = "⏸ Pausar";
     timerId = setInterval(function(){
       timerLeft--; paintTimer();
-      if (timerLeft <= 0){ stopTimer(); timerLeft = 60; if (navigator.vibrate) navigator.vibrate([120,60,120]); sfxPlay("bell"); $("timer-display").textContent = "¡A votar!"; }
+      if (timerLeft <= 0){
+        stopTimer();
+        if (navigator.vibrate) navigator.vibrate([120,60,120]);
+        sfxPlay("bell");
+        goToVote(); /* sin tocar nada: a votar automáticamente */
+      }
     }, 1000);
+  }
+  function showDiscuss(){
+    timerLeft = 60; paintTimer();
+    narrate("Alguien ha saboteado el ritual. Es hora de discutir… ¿quién de vosotros miente?");
+    show("screen-discuss");
+    startDiscussTimer();
+  }
+  $("btn-timer").addEventListener("click", function(){
+    if (timerId){ stopTimer(); return; }
+    startDiscussTimer();
   });
-  $("btn-to-vote").addEventListener("click", function(){
-    stopTimer();
+  function goToVote(){
+    stopTimer(); stopVoteTimer();
+    narrate("Se acabó la discusión. Votad en secreto… ¿quién es el poseído?");
     G.passList = alivePlayers();
     G.passIdx = 0;
     G.voteTally = {};
+    G.blankVotes = 0;
     nextVotePass();
-  });
+  }
+  $("btn-to-vote").addEventListener("click", goToVote);
+
+  /* ---------- Temporizador de voto: 20 segundos por jugador ----------
+     Si se agota sin votar, ese voto cuenta como voto en blanco y la
+     tablet pasa sola al siguiente jugador. */
+  var voteTimerId = null, voteTimerLeft = 20;
+  function stopVoteTimer(){ if (voteTimerId){ clearInterval(voteTimerId); voteTimerId = null; } }
+  function paintVoteTimer(){
+    var d = $("vote-timer-display");
+    if (d){
+      d.textContent = "0:" + (voteTimerLeft < 10 ? "0" : "") + voteTimerLeft;
+      d.classList.toggle("urgent", voteTimerLeft <= 5 && voteTimerLeft > 0);
+    }
+    var bar = $("vote-bar");
+    if (bar){ bar.style.width = Math.max(0, voteTimerLeft / 20 * 100) + "%"; bar.classList.toggle("low", voteTimerLeft <= 5); }
+  }
+  function startVoteTimer(){
+    stopVoteTimer();
+    voteTimerLeft = 20; paintVoteTimer();
+    voteTimerId = setInterval(function(){
+      voteTimerLeft--; paintVoteTimer();
+      if (voteTimerLeft <= 0){
+        stopVoteTimer();
+        G.blankVotes = (G.blankVotes || 0) + 1;
+        if (navigator.vibrate) navigator.vibrate([80,40,80]);
+        sfxPlay("bell");
+        G.passIdx++;
+        nextVotePass();
+      }
+    }, 1000);
+  }
 
   /* ---------- Votación de expulsión ---------- */
   function nextVotePass(){
-    if (G.passIdx >= G.passList.length){ revealExpulsion(); return; }
+    if (G.passIdx >= G.passList.length){ stopVoteTimer(); revealExpulsion(); return; }
     var p = G.passList[G.passIdx];
-    passTo(p, "Voto de expulsión · Pasa la tablet a…", "Tu voto es secreto. Elige a quién expulsar de la casa.", "Soy " + p.name + " · Votar", showVoteChoice);
+    startVoteTimer(); /* los 20 segundos corren desde que le toca a este jugador */
+    passTo(p, "Voto de expulsión · Pasa la tablet a…", "Tu voto es secreto y tienes 20 segundos: si se agota el tiempo, tu voto será en blanco. Elige a quién expulsar de la casa.", "Soy " + p.name + " · Votar", showVoteChoice);
   }
   function showVoteChoice(){
     var p = G.passList[G.passIdx];
@@ -909,6 +1025,7 @@
       var b = document.createElement("button");
       b.className = "vote-btn"; b.textContent = "Expulsar a " + cand.name;
       b.addEventListener("click", function(){
+        stopVoteTimer();
         G.voteTally[cand.name] = (G.voteTally[cand.name] || 0) + 1;
         sfxPlay("vote");
         G.passIdx++; nextVotePass();
@@ -930,9 +1047,11 @@
     if (expelled && !savedByAmulet) expelled.alive = false;
     G.players.forEach(function(p){ p.protegido = false; });
     paintScoreboards();
-    $("exp-tally").innerHTML = entries.map(function(e, i){
+    var blankVotes = G.blankVotes || 0;
+    $("exp-tally").innerHTML = (entries.map(function(e, i){
       return '<div class="row' + (expelled && e.name === expelled.name ? " top" : "") + '"><span>' + escapeHtml(e.name) + '</span><span>' + e.votes + (e.votes === 1 ? " voto" : " votos") + '</span></div>';
-    }).join("") || '<div class="row"><span>Sin votos</span><span>—</span></div>';
+    }).join("") || '<div class="row"><span>Sin votos contra nadie</span><span>—</span></div>') +
+    (blankVotes ? '<div class="row"><span>🤍 Votos en blanco (sin votar a tiempo)</span><span>' + blankVotes + '</span></div>' : "");
     if (tie){
       $("exp-emoji").textContent = "😈";
       $("exp-title").textContent = "¡Empate! Nadie sale de la casa";
@@ -953,6 +1072,11 @@
       $("exp-title").textContent = "¡Era inocente!";
       $("exp-title").className = "result-title bad";
       $("exp-text").innerHTML = "<strong style='color:var(--ink)'>" + escapeHtml(expelled.name) + "</strong> era un cazador de verdad y abandona la partida. El verdadero poseído se frota las manos en la oscuridad…";
+    } else {
+      $("exp-emoji").textContent = "🤍";
+      $("exp-title").textContent = "Nadie sale de la casa";
+      $("exp-title").className = "result-title bad";
+      $("exp-text").innerHTML = "Todos los votos han sido en blanco: nadie ha votado a tiempo y esta noche no hay expulsión. ¡La próxima vez, a decidirse en 20 segundos!";
     }
     var btn = $("btn-exp-next");
     btn.textContent = checkEnd() ? "Ver el final de la partida →" : "Siguiente ronda →";
@@ -1039,9 +1163,13 @@
       var es = vs.filter(function(v){ return /^es([-_]|$)/i.test(v.lang || ""); });
       var pool = es.length ? es : vs;
       if (!pool.length) return null;
-      /* Si el dispositivo ofrece una voz masculina en español, suena más grave */
-      var male = pool.filter(function(v){ return /jorge|diego|carlos|pablo|juan|miguel|raul|raúl|masculin|\bmale\b|\bhombre\b/i.test(v.name || ""); });
-      return male[0] || pool[0];
+      /* Voz de hombre y lo más grave posible: primero se buscan voces
+         masculinas en español por nombre; se descartan las femeninas
+         conocidas para no acabar con una voz aguda por accidente. */
+      var male = pool.filter(function(v){ return /jorge|diego|carlos|pablo|juan|miguel|raul|raúl|enrique|fernando|andrés|andres|javier|manuel|antonio|alberto|roberto|francisco|daniel|hombre|masculin|\bmale\b|\bman\b/i.test(v.name || ""); });
+      if (male.length) return male[0];
+      var notFemale = pool.filter(function(v){ return !/lucía|lucia|laura|carmen|mónica|monica|paulina|francisca|elena|sofía|sofia|isabel|mujer|femenin|\bfemale\b|\bwoman\b/i.test(v.name || ""); });
+      return notFemale[0] || pool[0];
     } catch(e){ return null; }
   }
   function narrate(text){
@@ -1052,7 +1180,7 @@
       var v = narratorVoice();
       if (v){ u.voice = v; u.lang = v.lang; } else { u.lang = "es-ES"; }
       u.pitch = 0;      /* lo más grave que permite el dispositivo */
-      u.rate = 0.82;    /* lento y solemne */
+      u.rate = 0.72;    /* muy lento y solemne: una voz de ultratumba */
       u.volume = 1;
       window.speechSynthesis.speak(u);
     } catch(e){ /* sin voz disponible: el juego sigue igual */ }
@@ -1083,7 +1211,7 @@
         if (!AC) return null;
         SFX.ctx = new AC();
         SFX.master = SFX.ctx.createGain();
-        SFX.master.gain.value = 0.42;
+        SFX.master.gain.value = 0.95; /* efectos bien presentes: antes sonaban flojos */
         var comp = SFX.ctx.createDynamicsCompressor();
         SFX.master.connect(comp); comp.connect(SFX.ctx.destination);
       } catch(e){ return null; }
@@ -1398,7 +1526,16 @@
     }
   }
   $("mp-btn").addEventListener("click", function(){ if (H && H.onMain) H.onMain(); });
-  $("mp-btn2").addEventListener("click", function(){ if (H && H.onSecond) H.onSecond(); });
+  $("mp-btn2").addEventListener("click", function(){
+    if (!H || !H.onSecond) return;
+    /* Cerrar la sala termina la partida para todos: se pide confirmación
+       para que un toque accidental no arruine la partida. */
+    if (H.onSecond === closeHost){
+      askConfirm("¿Seguro que quieres cerrar la sala? La partida terminará para todos los jugadores.", "Sí, cerrar la sala", closeHost);
+      return;
+    }
+    H.onSecond();
+  });
 
   function rowsProgress(fn){
     return function(){
@@ -1420,7 +1557,13 @@
     }
     H = { code: makeCode(), players: [], phase:"creating", round:1, won:0, sabotaged:0,
           missionVotes: [], spyQueue: [], voteTally: {}, pending: {}, nextId: 1, peer: null,
-          onMain: null, onSecond: null, renderProgress: null, afterSpy: "round", mrNext: "round", endReason: null };
+          onMain: null, onSecond: null, renderProgress: null, afterSpy: "round", mrNext: "round", endReason: null, blankVotes: 0, heartbeat: null };
+    /* Latido: un «ping» cada 15 s a cada móvil mantiene despierta la
+       conexión WebRTC y detecta antes los cortes. */
+    H.heartbeat = setInterval(function(){
+      if (!H) return;
+      H.players.forEach(function(p){ if (p.connected) send(p.conn, { type:"ping" }); });
+    }, 15000);
     hostShow({ emoji:"📲", title:"Creando la sala…", body:'<p class="lead">Abriendo la puerta de la casa… un segundo.</p>',
       btnLabel:"Cancelar", onMain: closeHost });
     var peer = new Peer(PREFIX + H.code);
@@ -1448,7 +1591,8 @@
       onMain: hostStartGame, btn2Label:"Cancelar la sala", onSecond: closeHost });
   }
   function closeHost(){
-    stopMpTimer();
+    stopMpTimer(); stopMpVoteTimer();
+    if (H && H.heartbeat){ clearInterval(H.heartbeat); H.heartbeat = null; }
     if (H){
       H.players.forEach(function(p){ send(p.conn, { type:"closed" }); try { if (p.conn) p.conn.close(); } catch(e){} });
       try { if (H.peer) H.peer.destroy(); } catch(e){}
@@ -1460,7 +1604,7 @@
   function wireHostConn(conn){
     conn.on("data", function(msg){
       if (!H || !msg || !msg.type) return;
-      if (msg.type === "join"){ hostHandleJoin(conn, msg.name); return; }
+      if (msg.type === "join"){ hostHandleJoin(conn, msg.name, msg.reconnectId); return; }
       var p = hPlayerByConn(conn);
       if (!p) return;
       if (msg.type === "ack"){
@@ -1471,12 +1615,34 @@
         hostHandleClueChoice(p, msg);
       } else if (msg.type === "vote"){
         hostHandleVote(p, msg);
+      } else if (msg.type === "voteBlank"){
+        hostHandleVoteBlank(p);
       }
     });
     conn.on("close", function(){ hostHandleDisconnect(conn); });
     conn.on("error", function(){ hostHandleDisconnect(conn); });
   }
-  function hostHandleJoin(conn, name){
+  function hostHandleJoin(conn, name, reconnectId){
+    /* Reconexión: si un móvil se cae y vuelve, recupera su misma silla
+       (por su id guardado, o por su nombre si perdió el id) en vez de
+       quedarse fuera o entrar como un jugador nuevo. */
+    var returning = null;
+    if (reconnectId) H.players.forEach(function(p){ if (p.id === reconnectId) returning = p; });
+    if (!returning && name){
+      var nn = String(name).trim().toLowerCase();
+      H.players.forEach(function(p){ if (!p.connected && p.name.toLowerCase() === nn) returning = p; });
+    }
+    if (returning){
+      if (returning._grace){ clearTimeout(returning._grace); returning._grace = null; }
+      returning.conn = conn;
+      returning.connected = true;
+      send(conn, { type:"welcome", id: returning.id, code: H.code, name: returning.name });
+      if (navigator.vibrate) navigator.vibrate(30);
+      sfx("pop");
+      hostResyncPlayer(returning);
+      if (H.phase === "lobby") paintLobby(); else hostRefresh();
+      return;
+    }
     if (H.phase !== "lobby"){
       send(conn, { type:"error", msg:"La partida ya ha empezado. Esperad a que termine y cread una sala nueva." });
       return;
@@ -1496,6 +1662,44 @@
     sfx("pop");
     paintLobby();
   }
+  /* Al reconectar un jugador, se le reenvía el estado actual de su
+     pantalla privada según la fase en la que esté la partida. */
+  function hostResyncPlayer(p){
+    if (!H || !p) return;
+    var r = RITUALS[(H.round - 1) % RITUALS.length];
+    if (H.phase === "roles"){
+      if (H.pending[p.id]){
+        var others = H.players.filter(function(x){ return x.role === "poseido" && x !== p; }).map(function(x){ return x.name; });
+        send(p.conn, { type:"role", role: p.role, allies: p.role === "poseido" ? others : [] });
+      } else send(p.conn, { type:"notice", emoji:"🔒", title:"Conexión recuperada", text:"Tu rol ya estaba guardado. Atento/a a la tablet: el ritual empezará enseguida." });
+    } else if (H.phase === "mission"){
+      if (p.alive && H.pending[p.id]){
+        send(p.conn, { type:"mission", ritual: r.name, role: p.role, linterna: p.linterna, amuleto: p.amuleto, falsa: p.falsa });
+      } else if (p.alive){
+        send(p.conn, { type:"notice", emoji:"🃏", title:"Conexión recuperada", text:"Tu carta ya estaba enviada y forma parte del ritual. Mira la tablet para ver el resultado…" });
+      } else {
+        send(p.conn, { type:"notice", emoji:"👻", title:"Estás fuera de la casa", text:"Fuiste expulsado/a, así que en este ritual solo puedes mirar… y sospechar. Sigue la partida en la tablet." });
+      }
+    } else if (H.phase === "spy"){
+      var isSpy = H.spyQueue.some(function(q){ return q.spy === p; });
+      if (isSpy && H.pending[p.id]){
+        var cands = H.missionVotes.filter(function(v){ return v.player !== p; }).map(function(v){ return { id: v.player.id, name: v.player.name }; });
+        send(p.conn, { type:"cluePick", candidates: cands });
+      } else send(p.conn, { type:"notice", emoji:"🔒", title:"Conexión recuperada", text:"Tu pista ya estaba guardada. Atento/a a la tablet: la partida continúa." });
+    } else if (H.phase === "vote"){
+      if (H.pending[p.id]){
+        var alive = hAlive();
+        var vc = alive.filter(function(x){ return x !== p; }).map(function(x){ return { id: x.id, name: x.name }; });
+        send(p.conn, { type:"vote", candidates: vc });
+      } else send(p.conn, { type:"notice", emoji:"🗳️", title:"Conexión recuperada", text:"Tu voto ya estaba contado en secreto. Mira la tablet para descubrir a quién expulsa la casa…" });
+    } else if (H.phase === "over"){
+      var win = H.endReason === "rituals" || H.endReason === "expelled";
+      var possessedNames = H.players.filter(function(x){ return x.role === "poseido"; }).map(function(x){ return x.name; }).join(" y ");
+      send(p.conn, { type:"gameover", win: win, role: p.role, possessed: possessedNames });
+    } else {
+      send(p.conn, { type:"notice", emoji:"✅", title:"Conexión recuperada", text:"Estás de vuelta en la partida. Mira la tablet: tu móvil te avisará cuando sea tu turno." });
+    }
+  }
   function hostHandleDisconnect(conn){
     if (!H) return;
     var p = hPlayerByConn(conn);
@@ -1506,15 +1710,25 @@
       paintLobby();
       return;
     }
-    if (H.pending[p.id]) delete H.pending[p.id];
     hostRefresh();
-    hostCheckPending();
+    /* Periodo de gracia: la partida espera 25 segundos a que el móvil
+       vuelva antes de dar su turno por perdido. Si reconecta antes,
+       hostHandleJoin cancela este temporizador y le reenvía su pantalla. */
+    if (H.pending[p.id] && !p._grace){
+      p._grace = setTimeout(function(){
+        p._grace = null;
+        if (!H || p.connected || !H.pending[p.id]) return;
+        delete H.pending[p.id];
+        hostRefresh();
+        hostCheckPending();
+      }, 25000);
+    }
   }
   function hostCheckPending(){
     if (!H || Object.keys(H.pending).length > 0) return;
     if (H.phase === "mission") hostRevealMission();
     else if (H.phase === "spy") proceedAfterMission();
-    else if (H.phase === "vote") hostRevealExpulsion();
+    else if (H.phase === "vote"){ stopMpVoteTimer(); hostRevealExpulsion(); }
   }
 
   /* ---------- Partida (anfitrión) ---------- */
@@ -1541,7 +1755,10 @@
       btnLabel:"Empezar la ronda 1 →", onMain: hostRoundIntro, btn2Label:"Cerrar la sala", onSecond: closeHost });
   }
   function hostRoundIntro(){
-    stopMpTimer();
+    stopMpTimer(); stopMpVoteTimer();
+    /* El amuleto solo dura la ronda en que se activa: al empezar una ronda
+       nueva, cualquier protección que quedara de la anterior se desvanece. */
+    if (H) H.players.forEach(function(p){ p.protegido = false; });
     H.phase = "round";
     var r = RITUALS[(H.round - 1) % RITUALS.length];
     narr("Ronda " + H.round + ". " + r.name + ". Que comience el ritual…");
@@ -1662,31 +1879,83 @@
     mpTimerLeft = 60;
     narr("Alguien ha saboteado el ritual. Es hora de discutir… ¿quién de vosotros miente?");
     hostShow({ score: true, emoji:"🗣️👀", title:"¡A discutir!",
-      body:'<p class="lead">Alguien ha metido una Sombra en el ritual. Hablad en voz alta: ¿quién actúa raro? ¿Quién se ríe demasiado? Tenéis 1 minuto antes de votar la expulsión desde vuestros móviles.</p><div class="timer" id="mp-timer">1:00</div>',
+      body:'<p class="lead">Alguien ha metido una Sombra en el ritual. Hablad en voz alta: ¿quién actúa raro? ¿Quién se ríe demasiado? Tenéis 1 minuto: <strong style="color:var(--ink)">cuando la cuenta atrás llegue a cero, pasaréis a votar automáticamente</strong> desde vuestros móviles.</p><div class="timer" id="mp-timer">1:00</div><div class="timerbar"><div class="timerbar-fill" id="mp-timer-bar"></div></div>',
       btnLabel:"🗳️ Ir a votar la expulsión", onMain: hostBeginVote,
-      btn2Label:"▶ Iniciar el minuto", onSecond: hostToggleTimer });
+      btn2Label:"⏸ Pausar el minuto", onSecond: hostToggleTimer });
+    hostStartDiscussTimer(); /* el minuto arranca solo */
   }
-  function hostToggleTimer(){
+  function hostPaintTimer(){
     var disp = $("mp-timer");
-    if (mpTimerId){
-      stopMpTimer();
-      $("mp-btn2").textContent = "▶ Iniciar el minuto";
-      return;
+    if (disp){
+      var m = Math.floor(mpTimerLeft/60), s = mpTimerLeft % 60;
+      disp.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+      disp.classList.toggle("urgent", mpTimerLeft <= 10 && mpTimerLeft > 0);
     }
-    $("mp-btn2").textContent = "⏸ Pausar";
+    var bar = $("mp-timer-bar");
+    if (bar){ bar.style.width = Math.max(0, mpTimerLeft / 60 * 100) + "%"; bar.classList.toggle("low", mpTimerLeft <= 10); }
+  }
+  function hostStartDiscussTimer(){
+    stopMpTimer();
+    hostPaintTimer();
     mpTimerId = setInterval(function(){
       mpTimerLeft--;
-      if (disp){
-        if (mpTimerLeft <= 0){ disp.textContent = "¡A votar!"; }
-        else { var m = Math.floor(mpTimerLeft/60), s = mpTimerLeft % 60; disp.textContent = m + ":" + (s < 10 ? "0" : "") + s; }
+      hostPaintTimer();
+      if (mpTimerLeft <= 0){
+        stopMpTimer();
+        if (navigator.vibrate) navigator.vibrate([120,60,120]);
+        sfx("bell");
+        if (H && H.phase === "discuss") hostBeginVote(); /* automático, sin tocar nada */
       }
-      if (mpTimerLeft <= 0){ stopMpTimer(); if (navigator.vibrate) navigator.vibrate([120,60,120]); sfx("bell"); var b = $("mp-btn2"); if (b) b.textContent = "▶ Iniciar el minuto"; }
+    }, 1000);
+  }
+  function hostToggleTimer(){
+    if (mpTimerId){
+      stopMpTimer();
+      $("mp-btn2").textContent = "▶ Reanudar el minuto";
+      return;
+    }
+    $("mp-btn2").textContent = "⏸ Pausar el minuto";
+    hostStartDiscussTimer();
+  }
+
+  /* ---------- Temporizador de voto del anfitrión: 20 segundos ----------
+     Al agotarse, quien no haya votado cuenta como voto en blanco y la
+     expulsión se resuelve sola con los votos que haya. */
+  var mpVoteTimerId = null, mpVoteLeft = 20;
+  function stopMpVoteTimer(){ if (mpVoteTimerId){ clearInterval(mpVoteTimerId); mpVoteTimerId = null; } }
+  function hostPaintVoteTimer(){
+    var disp = $("mp-vote-timer");
+    if (disp){
+      disp.textContent = "0:" + (mpVoteLeft < 10 ? "0" : "") + mpVoteLeft;
+      disp.classList.toggle("urgent", mpVoteLeft <= 5 && mpVoteLeft > 0);
+    }
+    var bar = $("mp-vote-bar");
+    if (bar){ bar.style.width = Math.max(0, mpVoteLeft / 20 * 100) + "%"; bar.classList.toggle("low", mpVoteLeft <= 5); }
+  }
+  function hostStartVoteTimer(){
+    stopMpVoteTimer();
+    mpVoteLeft = 20; hostPaintVoteTimer();
+    mpVoteTimerId = setInterval(function(){
+      mpVoteLeft--;
+      hostPaintVoteTimer();
+      if (mpVoteLeft <= 0){
+        stopMpVoteTimer();
+        if (!H || H.phase !== "vote") return;
+        /* Los que quedan pendientes no han votado: voto en blanco */
+        H.blankVotes = Object.keys(H.pending).length;
+        H.pending = {};
+        if (navigator.vibrate) navigator.vibrate([80,40,80]);
+        sfx("bell");
+        hostRevealExpulsion();
+      }
     }, 1000);
   }
   function hostBeginVote(){
-    stopMpTimer();
+    stopMpTimer(); stopMpVoteTimer();
+    narr("Se acabó la discusión. Votad en secreto… ¿quién es el poseído?");
     H.phase = "vote";
     H.voteTally = {};
+    H.blankVotes = 0;
     H.pending = {};
     var alive = hAlive();
     alive.forEach(function(p){
@@ -1695,12 +1964,13 @@
       send(p.conn, { type:"vote", candidates: cands });
     });
     hostShow({ score: true, emoji:"🗳️", title:"Votación de expulsión",
-      body:'<p class="lead">Cada jugador está votando <strong style="color:var(--ink)">en secreto desde su móvil</strong>. El más votado saldrá de la casa… salvo que un amuleto lo salve.</p>',
+      body:'<p class="lead">Cada jugador está votando <strong style="color:var(--ink)">en secreto desde su móvil</strong>. El más votado saldrá de la casa… salvo que un amuleto lo salve. <strong style="color:var(--ink)">Hay 20 segundos: quien no vote, vota en blanco.</strong></p><div class="timer" id="mp-vote-timer" style="font-size:1.9rem">0:20</div><div class="timerbar"><div class="timerbar-fill" id="mp-vote-bar"></div></div>',
       progress: rowsProgress(function(p){
         if (!p.alive) return "👻 Fuera de la casa";
         return H.pending[p.id] ? "⏳ Pensando su voto…" : "✅ Ha votado";
       }),
       btn2Label:"Cerrar la sala", onSecond: closeHost });
+    hostStartVoteTimer();
   }
   function hostHandleClueChoice(p, msg){
     if (!H || H.phase !== "spy" || !H.pending[p.id]) return;
@@ -1711,7 +1981,9 @@
     H.missionVotes.forEach(function(v){ if (v.player !== p && v.player.id === msg.targetId) vote = v; });
     if (!vote) return;
     q.chosen = true;
-    send(p.conn, { type:"clue", target: vote.player.name, card: vote.card, power: vote.power });
+    /* La Falsa Luz se disfraza de Luz también ante la linterna: la pista dice
+       «luz», nunca «falsa». Si no, espiar al poseído sería demasiado obvio. */
+    send(p.conn, { type:"clue", target: vote.player.name, card: vote.card === "falsa" ? "luz" : vote.card, power: vote.power });
   }
   function hostHandleVote(p, msg){
     if (!H || H.phase !== "vote" || !H.pending[p.id]) return;
@@ -1719,6 +1991,13 @@
     H.players.forEach(function(x){ if (x.id === msg.targetId) target = x; });
     if (!target || !target.alive || target === p) return;
     H.voteTally[target.id] = (H.voteTally[target.id] || 0) + 1;
+    delete H.pending[p.id];
+    hostRefresh();
+    hostCheckPending();
+  }
+  function hostHandleVoteBlank(p){
+    if (!H || H.phase !== "vote" || !H.pending[p.id]) return;
+    H.blankVotes = (H.blankVotes || 0) + 1;
     delete H.pending[p.id];
     hostRefresh();
     hostCheckPending();
@@ -1737,9 +2016,10 @@
     var savedByAmulet = !!(expelled && expelled.protegido);
     if (expelled && !savedByAmulet) expelled.alive = false;
     H.players.forEach(function(p){ p.protegido = false; });
-    var tally = entries.map(function(e){
+    var tally = (entries.map(function(e){
       return '<div class="row' + (expelled && e.player === expelled ? " top" : "") + '"><span>' + esc(e.player.name) + '</span><span>' + e.votes + (e.votes === 1 ? " voto" : " votos") + '</span></div>';
-    }).join("") || '<div class="row"><span>Sin votos</span><span>—</span></div>';
+    }).join("") || '<div class="row"><span>Sin votos contra nadie</span><span>—</span></div>') +
+    (H.blankVotes ? '<div class="row"><span>🤍 Votos en blanco (sin votar a tiempo)</span><span>' + H.blankVotes + '</span></div>' : "");
     var emoji, title, text;
     if (tie){
       emoji = "😈"; title = "¡Empate! Nadie sale de la casa";
@@ -1754,7 +2034,7 @@
       emoji = "🚪😱"; title = "¡Era inocente!";
       text = "<strong style='color:var(--ink)'>" + esc(expelled.name) + "</strong> era un cazador de verdad y abandona la partida. El verdadero poseído se frota las manos en la oscuridad…";
     } else {
-      emoji = "🚪"; title = "Nadie sale de la casa"; text = "No ha habido votos que contar.";
+      emoji = "🚪"; title = "Nadie sale de la casa"; text = H.blankVotes ? "Todos los votos han sido en blanco: nadie ha votado en los 20 segundos y esta noche no hay expulsión. ¡La próxima vez, a decidirse rápido!" : "No ha habido votos que contar.";
     }
     H.players.forEach(function(p){
       if (expelled && !savedByAmulet && p === expelled)
@@ -1790,7 +2070,7 @@
     return false;
   }
   function hostGameOver(){
-    stopMpTimer();
+    stopMpTimer(); stopMpVoteTimer();
     H.phase = "over";
     var win = H.endReason === "rituals" || H.endReason === "expelled";
     sfx(win ? "win" : "lose");
@@ -1821,6 +2101,7 @@
      ================================================================ */
   var C = null;
   function clShow(emoji, title, bodyHTML, actionsHTML, showLeave){
+    stopClVoteTimer(); /* cualquier pantalla nueva cancela la cuenta atrás de voto */
     $("cl-emoji").textContent = emoji || "📱";
     $("cl-title").textContent = title || "";
     $("cl-body").innerHTML = bodyHTML || "";
@@ -1851,50 +2132,126 @@
     if (!peerOK()){ joinStatus("⚠️ No se ha podido cargar el sistema de conexión. Comprueba tu internet y recarga el juego.", true); return; }
     joinStatus("🔮 Llamando a la puerta de la casa…");
     if (C && C.peer){ try { C.peer.destroy(); } catch(e){} }
-    C = { name: name, code: code, id: null, peer: null, conn: null };
+    C = { name: name, code: code, id: null, peer: null, conn: null,
+          reconnecting: false, attempts: 0, reconnectTimer: null, intentional: false, everJoined: false };
+    clientConnect();
+  });
+
+  /* Conexión del móvil con la sala. Si se corta, clientScheduleReconnect
+     lo reintenta solo cada 3 segundos (hasta 12 veces) y la tablet le
+     devuelve su misma silla y su pantalla actual: no hay que volver a
+     escribir el código ni se pierde el rol. */
+  function clientConnect(){
+    if (!C) return;
+    if (C.peer){ try { C.peer.destroy(); } catch(e){} C.peer = null; }
     var peer = new Peer();
     C.peer = peer;
     var opened = false;
     peer.on("open", function(){
+      if (!C || C.peer !== peer) return;
       opened = true;
-      var conn = peer.connect(PREFIX + code, { reliable: true });
+      var conn = peer.connect(PREFIX + C.code, { reliable: true });
       C.conn = conn;
-      conn.on("open", function(){ conn.send({ type:"join", name: name }); });
+      conn.on("open", function(){
+        try { conn.send({ type:"join", name: C.name, reconnectId: C.id || undefined }); } catch(e){}
+      });
       conn.on("data", function(msg){ clientOnData(msg); });
       conn.on("close", function(){
-        if (C && C.peer === peer) clShow("📴", "Se ha perdido la conexión", '<p class="lead">La tablet ha cerrado la sala o se ha cortado la conexión. Vuelve a unirte si se crea una sala nueva.</p>', "", false);
+        if (C && C.peer === peer && !C.intentional && C.everJoined) clientScheduleReconnect();
+        else if (C && C.peer === peer && !C.intentional && !C.everJoined){
+          joinStatus("⚠️ Se ha cortado la conexión antes de entrar. Inténtalo otra vez.", true);
+          showScreen("screen-join");
+        }
       });
       conn.on("error", function(){
-        joinStatus("⚠️ No se ha podido contactar con la sala. Revisa el código e inténtalo otra vez.", true);
-        showScreen("screen-join");
+        if (C && C.peer === peer && C.reconnecting) clientScheduleReconnect();
       });
+    });
+    peer.on("disconnected", function(){
+      try { peer.reconnect(); } catch(e){ if (C && C.everJoined) clientScheduleReconnect(); }
     });
     peer.on("error", function(err){
       if (!C || C.peer !== peer) return;
+      if (C.reconnecting){ clientScheduleReconnect(); return; }
       if (err && err.type === "peer-unavailable"){
-        joinStatus("⚠️ No se ha encontrado ninguna sala con el código <strong>" + esc(code) + "</strong>. Comprueba que la tablet tiene la sala abierta y que has copiado bien las 4 letras.", true);
+        joinStatus("⚠️ No se ha encontrado ninguna sala con el código <strong>" + esc(C.code) + "</strong>. Comprueba que la tablet tiene la sala abierta y que has copiado bien las 4 letras.", true);
       } else if (!opened){
         joinStatus("⚠️ Error de conexión. Comprueba tu internet e inténtalo otra vez.", true);
       }
     });
+  }
+  function clientScheduleReconnect(){
+    if (!C || C.intentional || C.reconnectTimer) return;
+    C.reconnecting = true;
+    C.attempts = (C.attempts || 0) + 1;
+    if (C.attempts > 12){
+      C.reconnecting = false;
+      clShow("📴", "Se ha perdido la conexión",
+        '<p class="lead">No se ha podido volver a la sala tras varios intentos. Comprueba tu wifi o tus datos y vuelve a unirte con el mismo código y el mismo nombre: si la partida sigue en marcha, la tablet te devolverá tu silla.</p>', "", false);
+      return;
+    }
+    clShow("📡", "Reconectando…",
+      '<p class="lead">Se ha cortado la conexión un momento. Estoy llamando otra vez a la puerta de la casa (intento ' + C.attempts + ' de 12)… <strong style="color:var(--ink)">No cierres el juego</strong>: recuperarás tu rol y tu sitio en cuanto vuelva la señal.</p>', "", true);
+    C.reconnectTimer = setTimeout(function(){
+      C.reconnectTimer = null;
+      if (C && !C.intentional) clientConnect();
+    }, 3000);
+  }
+  /* Al volver la app a primer plano, si la conexión murió en segundo
+     plano, se reintenta al instante en vez de esperar al siguiente aviso. */
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible" && C && C.everJoined && !C.intentional){
+      if (!C.conn || !C.conn.open) clientScheduleReconnect();
+    }
   });
-  $("btn-cl-leave").addEventListener("click", function(){
-    if (C){ try { if (C.conn) C.conn.close(); } catch(e){} try { if (C.peer) C.peer.destroy(); } catch(e){} C = null; }
+  /* Latido del móvil: responde actividad cada 20 s para que la conexión
+     no se duerma cuando el jugador está pensando. */
+  setInterval(function(){
+    if (C && C.conn && C.conn.open){ try { C.conn.send({ type:"ping" }); } catch(e){} }
+  }, 20000);
+
+  function clientDoLeave(){
+    if (C){
+      C.intentional = true;
+      if (C.reconnectTimer){ clearTimeout(C.reconnectTimer); C.reconnectTimer = null; }
+      try { if (C.conn) C.conn.close(); } catch(e){}
+      try { if (C.peer) C.peer.destroy(); } catch(e){}
+      C = null;
+    }
     goHome();
+  }
+  $("btn-cl-leave").addEventListener("click", function(){
+    askConfirm("¿Seguro que quieres salir de la sala? Perderás tu sitio en esta partida.", "Sí, salir", clientDoLeave);
   });
+
+  /* ---------- Confirmación en pantalla (Sí / Cancelar) ---------- */
+  var confirmCb = null;
+  function askConfirm(text, yesLabel, cb){
+    $("confirm-text").textContent = text;
+    $("confirm-yes").textContent = yesLabel;
+    confirmCb = cb;
+    $("confirm-modal").style.display = "flex";
+  }
+  function hideConfirm(){ $("confirm-modal").style.display = "none"; confirmCb = null; }
+  $("confirm-yes").addEventListener("click", function(){
+    var cb = confirmCb; hideConfirm(); if (cb) cb();
+  });
+  $("confirm-no").addEventListener("click", hideConfirm);
 
   function clientOnData(msg){
     if (!msg || !msg.type) return;
     if (msg.type === "welcome"){
       C.id = msg.id; C.name = msg.name;
+      C.everJoined = true; C.reconnecting = false; C.attempts = 0;
+      if (C.reconnectTimer){ clearTimeout(C.reconnectTimer); C.reconnectTimer = null; }
       sfx("pop");
       clWaiting("✅", "¡Estás dentro, " + msg.name + "!", "Estás en la sala <strong style='color:var(--ink)'>" + esc(msg.code.split("").join(" ")) + "</strong>. Mira la tablet: cuando estéis todos, el anfitrión empezará la partida y aquí verás tu rol en secreto.");
     } else if (msg.type === "error"){
       clShow("🚪", "No has podido entrar", '<p class="lead">' + esc(msg.msg) + '</p>', "", false);
-      if (C && C.peer){ try { C.peer.destroy(); } catch(e){} C = null; }
+      if (C){ C.intentional = true; if (C.reconnectTimer){ clearTimeout(C.reconnectTimer); C.reconnectTimer = null; } try { if (C.peer) C.peer.destroy(); } catch(e){} C = null; }
     } else if (msg.type === "closed"){
       clShow("👋", "La sala se ha cerrado", '<p class="lead">La tablet ha cerrado la partida. ¡Gracias por jugar!</p>', "", false);
-      if (C && C.peer){ try { C.peer.destroy(); } catch(e){} C = null; }
+      if (C){ C.intentional = true; if (C.reconnectTimer){ clearTimeout(C.reconnectTimer); C.reconnectTimer = null; } try { if (C.peer) C.peer.destroy(); } catch(e){} C = null; }
     } else if (msg.type === "role"){
       clientShowRole(msg);
     } else if (msg.type === "mission"){
@@ -1941,7 +2298,7 @@
     var body = '<p class="lead">Ritual: <strong style="color:var(--ink)">' + esc(msg.ritual) + '</strong>. Si quieres, activa <strong style="color:var(--ink)">un poder</strong> (1 uso por partida cada uno) y después elige tu carta. Nadie más ve esta pantalla.</p>' +
       '<div class="powers" id="cl-powers">' +
         '<button class="power-toggle" data-power="linterna"' + (msg.linterna ? "" : " disabled") + '><span class="ic">🔦</span><span><span class="pt">Linterna espía' + (msg.linterna ? "" : " · ya usada") + '</span><span class="pd">Al acabar el ritual, elegirás a qué jugador espiar y verás en secreto la carta que jugó.</span></span></button>' +
-        '<button class="power-toggle" data-power="amuleto"' + (msg.amuleto ? "" : " disabled") + '><span class="ic">🧿</span><span><span class="pt">Amuleto protector' + (msg.amuleto ? "" : " · ya usado") + '</span><span class="pd">Si en la próxima expulsión eres el más votado, te salva y no sale nadie.</span></span></button>' +
+        '<button class="power-toggle" data-power="amuleto"' + (msg.amuleto ? "" : " disabled") + '><span class="ic">🧿</span><span><span class="pt">Amuleto protector' + (msg.amuleto ? "" : " · ya usado") + '</span><span class="pd">Si en la expulsión de esta ronda eres el más votado, te salva y no sale nadie. Solo dura esta ronda: si no hay expulsión, lo pierdes.</span></span></button>' +
       '</div>' +
       '<div class="choice-grid" id="cl-choices"></div>' +
       '<p class="lead" style="margin-top:14px; font-size:.9rem">Tu elección viaja en secreto a la tablet. Las cartas se mezclarán y se revelarán todas a la vez.</p>';
@@ -1997,8 +2354,9 @@
     });
   }
   function clientShowClue(msg){
+    /* Por si llegara un «falsa» de una tablet con versión antigua: ante la
+       linterna, la Falsa Luz siempre se presenta como Luz. */
     var cardTxt = msg.card === "sombra" ? "<strong style='color:#ff9db1'>una carta de SOMBRA 🌑</strong>"
-      : msg.card === "falsa" ? "<strong style='color:#a9f7cd'>su Falsa Luz 👻 (parecía Luz, pero saboteaba)</strong>"
       : "<strong style='color:#ffd88a'>una carta de Luz 🕯️</strong>";
     var extra = "";
     if (msg.power === "amuleto") extra = " Además, activó su 🧿 Amuleto: en la próxima expulsión no podrá salir.";
@@ -2013,15 +2371,34 @@
       clWaiting("🔒", "Pista guardada", "Atento/a a la tablet: la partida continúa.");
     });
   }
+  var clVoteTimerId = null;
+  function stopClVoteTimer(){ if (clVoteTimerId){ clearInterval(clVoteTimerId); clVoteTimerId = null; } }
   function clientShowVote(msg){
+    stopClVoteTimer();
     var btns = msg.candidates.map(function(c){
       return '<button class="vote-btn" data-target="' + esc(c.id) + '">Expulsar a ' + esc(c.name) + '</button>';
     }).join("");
     clShow("🗳️", "¿A quién expulsamos?",
-      '<p class="lead">Voto secreto: nadie sabrá qué has elegido. Si el más votado es el poseído, los cazadores estarán más cerca de ganar. Si es inocente… saldrá de la partida.</p>',
+      '<p class="lead">Voto secreto: nadie sabrá qué has elegido. Si el más votado es el poseído, los cazadores estarán más cerca de ganar. Si es inocente… saldrá de la partida. <strong style="color:var(--ink)">Tienes 20 segundos: si no votas, tu voto será en blanco.</strong></p><div class="timer" id="cl-vote-timer" style="font-size:1.7rem; margin:4px 0 0">0:20</div><div class="timerbar"><div class="timerbar-fill" id="cl-vote-bar"></div></div>',
       '<div class="vote-grid" id="cl-votes">' + btns + '</div>', true);
+    var left = 20;
+    clVoteTimerId = setInterval(function(){
+      left--;
+      var d = $("cl-vote-timer");
+      if (d){ d.textContent = "0:" + (left < 10 ? "0" : "") + left; d.classList.toggle("urgent", left <= 5 && left > 0); }
+      var bar = $("cl-vote-bar");
+      if (bar){ bar.style.width = Math.max(0, left / 20 * 100) + "%"; bar.classList.toggle("low", left <= 5); }
+      if (left <= 0){
+        stopClVoteTimer();
+        clSend({ type:"voteBlank" });
+        if (navigator.vibrate) navigator.vibrate([80,40,80]);
+        sfx("bell");
+        clWaiting("🤍", "Voto en blanco", "Se acabaron los 20 segundos y no has votado: tu voto cuenta como en blanco. Mira la tablet para ver el resultado de la expulsión…");
+      }
+    }, 1000);
     $("cl-votes").querySelectorAll("[data-target]").forEach(function(b){
       b.addEventListener("click", function(){
+        stopClVoteTimer();
         clSend({ type:"vote", targetId: b.getAttribute("data-target") });
         if (navigator.vibrate) navigator.vibrate(30);
         sfx("vote");
