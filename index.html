@@ -915,7 +915,16 @@
     { id:"niebla", emoji:"🌫️", name:"Niebla espesa", desc:"Una niebla fría envuelve la casa: el Amuleto protector no funciona esta ronda." },
     { id:"susurros", emoji:"👻", name:"Susurros en el pasillo", desc:"El espíritu está nervioso esta ronda: no puede jugar su Falsa Luz." }
   ];
-  function eventForRound(round){ return EVENTS[(round - 1) % EVENTS.length]; }
+  /* Orden de eventos ALEATORIO por partida: al empezar cada partida se
+     barajan los 5 eventos y se reparte uno por ronda, sin repetir dentro
+     de la misma partida (hay 5 rondas y 5 eventos). Cada partida nueva,
+     revancha incluida, vuelve a barajar. Antes el orden era fijo:
+     ronda 1 siempre Viento, ronda 2 siempre Campana, etc. */
+  function shuffledEventDeck(){ return shuffle(EVENTS.slice()); }
+  function eventForRound(round, deck){
+    var order = (deck && deck.length) ? deck : EVENTS;
+    return order[(round - 1) % order.length];
+  }
 
   /* Ajustes de la partida: se leen del panel de opciones de la pantalla de
      preparación. Valores por defecto = los de siempre (60 s / 20 s). */
@@ -1112,7 +1121,7 @@
       passIdx: 0, passList: [], passNext: null,
       missionVotes: [], expelledThisRound: null, lastExpulsion: null,
       turnPower: null, spyQueue: [], spyIdx: 0, afterSpy: "round",
-      settings: defaultSettings(), event: null, seerKnows: null,
+      settings: defaultSettings(), event: null, eventDeck: shuffledEventDeck(), seerKnows: null,
       log: [], curSpied: {}, curVotes: [], prevSpied: {}, prevVotes: [],
       discussTotal: 60, voteTotal: 20,
       finalVotePending: false,
@@ -1238,6 +1247,8 @@
     wakeLockOn(); /* la pantalla no se apaga durante la partida */
     G = newGameState(names);
     G.settings = readSettings();
+    /* Nueva partida = nueva baraja de eventos, mezclada al azar. */
+    G.eventDeck = shuffledEventDeck();
     var idx = shuffle(names.map(function(_,i){ return i; }));
     var np = numPossessedTotal(names.length);
     for (var k=0;k<np;k++) G.players[idx[k]].role = "poseido";
@@ -1313,7 +1324,8 @@
        anterior» que puede consultar el Espejo retrovisor. */
     G.prevSpied = G.curSpied; G.prevVotes = G.curVotes;
     G.curSpied = {}; G.curVotes = [];
-    G.event = G.settings.eventos ? eventForRound(G.round) : null;
+    if (!G.eventDeck || !G.eventDeck.length) G.eventDeck = shuffledEventDeck();
+    G.event = G.settings.eventos ? eventForRound(G.round, G.eventDeck) : null;
     paintScoreboards();
     var r = RITUALS[(G.round - 1) % RITUALS.length];
     $("round-media").innerHTML = roundMediaHTML(G.round, r.name, r.emoji, false);
@@ -2565,6 +2577,15 @@
     { id:"niebla", emoji:"🌫️", name:"Niebla espesa", desc:"Una niebla fría envuelve la casa: el Amuleto protector no funciona esta ronda." },
     { id:"susurros", emoji:"👻", name:"Susurros en el pasillo", desc:"El espíritu está nervioso esta ronda: no puede jugar su Falsa Luz." }
   ];
+  /* Orden de eventos ALEATORIO por partida (igual que en el modo de
+     pasar la tablet): la tablet anfitriona baraja los 5 eventos al
+     empezar cada partida y reparte uno por ronda, sin repetir. El
+     evento elegido se comunica a los móviles como hasta ahora. */
+  function hShuffledEventDeck(){ return shuffle(EVENTS.slice()); }
+  function hEventForRound(round){
+    var order = (H && H.eventDeck && H.eventDeck.length) ? H.eventDeck : EVENTS;
+    return order[(round - 1) % order.length];
+  }
   function hDefaultSettings(){
     return { eventos:true, espejo:true, recarga:true, vidente:true,
              intensidad:true, stats:true, resumen:true, discuss:60, vote:20,
@@ -2670,7 +2691,7 @@
     H = { code: makeCode(), players: [], phase:"creating", round:1, won:0, sabotaged:0, streak:0,
           missionVotes: [], spyQueue: [], voteTally: {}, pending: {}, nextId: 1, peer: null,
           onMain: null, onSecond: null, renderProgress: null, afterSpy: "round", mrNext: "round", endReason: null, blankVotes: 0, heartbeat: null, finalVotePending: false,
-          settings: hDefaultSettings(), event: null, seerKnows: null, log: [],
+          settings: hDefaultSettings(), event: null, eventDeck: [], seerKnows: null, log: [],
           league: {}, leagueAwarded: false,
           teamLeaderPos: 0, teamMembers: null, teamRejects: 0, teamForced: false, teamVotes: null,
           curSpied: {}, curVotes: [], prevSpied: {}, prevVotes: [],
@@ -2935,6 +2956,9 @@
     if (H.players.length < 6) H.settings.equipos = false;
     H.round = 1; H.won = 0; H.sabotaged = 0; H.streak = 0; H.endReason = null; H.finalVotePending = false;
     H.log = []; H.curSpied = {}; H.curVotes = []; H.prevSpied = {}; H.prevVotes = []; H.event = null;
+    /* Nueva partida = nueva baraja de eventos, mezclada al azar por la
+       tablet anfitriona (también en la revancha, que pasa por aquí). */
+    H.eventDeck = hShuffledEventDeck();
     if (window.MUSIC_MOOD) window.MUSIC_MOOD(false);
     H.players.forEach(function(p){ p.alive = true; p.linterna = true; p.amuleto = true; p.falsa = true; p.espejo = true; p.vidente = false; p.protegido = false; p.role = "cazador"; p.stats = { correct: 0, received: 0 }; });
     var idx = shuffle(H.players.map(function(_, i){ return i; }));
@@ -2974,7 +2998,8 @@
     H.teamMembers = null; H.teamForced = false; H.teamRejects = 0;
     H.prevSpied = H.curSpied; H.prevVotes = H.curVotes;
     H.curSpied = {}; H.curVotes = [];
-    H.event = H.settings.eventos ? EVENTS[(H.round - 1) % EVENTS.length] : null;
+    if (!H.eventDeck || !H.eventDeck.length) H.eventDeck = hShuffledEventDeck();
+    H.event = H.settings.eventos ? hEventForRound(H.round) : null;
     H.phase = "round";
     var r = RITUALS[(H.round - 1) % RITUALS.length];
     narr("Ronda " + H.round + ". " + r.name + ". Que comience el ritual…", 2 + H.round);
