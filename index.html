@@ -1812,7 +1812,6 @@
         allies.style.display = "block";
         allies.textContent = "Tu cómplice en la sombra: " + others.map(function(x){ return playerLabel(x); }).join(", ") + ". ¡No os delatéis!";
       } else allies.style.display = "none";
-      if (navigator.vibrate) navigator.vibrate([200, 60, 200, 60, 200]);
     } else {
       title.textContent = "Eres cazador/a"; title.className = "role-name hunter";
       img.src = IMG_CAZADORA; img.alt = "Ilustración de una cazadora de fantasmas con una linterna encendida";
@@ -1832,7 +1831,12 @@
       img.alt = ROLE_ART_ALT[artKey] || "";
       var card = img.parentNode; if (card && card.classList) card.classList.add("has-card-art");
     });
-    sfxPlay(p.role === "poseido" ? "ghost" : "reveal");
+    /* PRIVACIDAD: el MISMO efecto (el susurro) y la MISMA vibración
+       para TODOS los roles al revelar. Antes solo el poseído oía el
+       susurro y vibraba distinto, y los demás lo descubrían en
+       cuanto sonaba su turno de mirar la tablet. */
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    sfxPlay("ghost");
     show("screen-role");
   }
   $("btn-role-hide").addEventListener("click", function(){ G.passIdx++; nextRolePass(); });
@@ -3312,8 +3316,10 @@
         sTone({ f:880, dur:0.5, v:0.1 });
         sTone({ f:1174.66, dur:0.7, v:0.09, at:0.09 });
         break;
-      case "ghost": /* REAL: susurro fantasmal grabado — al descubrir que
-                       estás poseído, la Falsa Luz y los empates espectrales */
+      case "ghost": /* REAL: susurro fantasmal grabado — suena al revelar
+                       CUALQUIER rol (cazador, poseído y vidente oyen el
+                       mismo susurro, para no delatar al poseído), con la
+                       Falsa Luz revelada y los empates espectrales */
       case "whisper":
         playRealSfx("whisper", 1, synthGhost);
         break;
@@ -5939,8 +5945,9 @@
         : "Tu misión es proteger la casa aportando <strong>Luz</strong> a los rituales. Una vez por partida puedes espiar con tu 🔦 <strong>Linterna</strong> la carta de otro jugador, y otra vez salvarte con tu 🧿 <strong>Amuleto</strong> si van a expulsarte. Observa bien: uno de ellos miente…") + '</p>' + allies + '</div></div>';
     clShow("🔮", "Tu rol secreto", body,
       '<div class="btnrow"><button class="btn" id="cl-role-ok">🙈 Lo he memorizado</button></div>', true);
-    if (possessed && navigator.vibrate) navigator.vibrate([200, 60, 200, 60, 200]);
-    else if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    /* PRIVACIDAD: la MISMA vibración para todos los roles. Antes el
+       poseído vibraba con un patrón largo especial y se le notaba. */
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
     if (window.WAKE_LOCK_ON) window.WAKE_LOCK_ON(); /* tu pantalla tampoco se apaga en partida */
     /* Carta del rol en tu móvil: assets/rol-*.webp (ya integrada), completa
        como carta vertical, igual que en la tablet. */
@@ -5953,7 +5960,11 @@
         var card = rim.parentNode; if (card && card.classList) card.classList.add("has-card-art");
       });
     }
-    sfx(possessed ? "ghost" : "reveal");
+    /* PRIVACIDAD: el MISMO efecto (el susurro) para cazador, poseído
+       y vidente, con el mismo volumen y duración. Antes solo el
+       móvil del poseído susurraba al revelar el rol y los demás
+       jugadores lo identificaban al instante. */
+    sfx("ghost");
     $("cl-role-ok").addEventListener("click", function(){
       clSend({ type:"ack", kind:"role" });
       clWaiting("🔒", "Rol guardado", "Atento/a a la tablet: el ritual empezará enseguida. Tu móvil te avisará cuando sea tu turno de jugar.");
