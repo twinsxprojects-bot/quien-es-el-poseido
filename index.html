@@ -332,6 +332,25 @@
     border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-weight:800}
   .mp-row .st{color:var(--muted); font-weight:700; white-space:nowrap; font-size:.92rem}
   .mp-row.off{opacity:.55}
+  /* Quién falta por actuar: ✓ verde si ya actuó; atenuado con reloj
+     si aún falta. Nunca se muestra qué eligió cada uno. */
+  .mp-row.missing{opacity:.62}
+  .mp-row .st .done{color:var(--ghost); font-weight:900}
+  .mp-row .st .todo{color:var(--candle); font-weight:900}
+  .help-box{text-align:left; max-height:82vh; overflow:auto}
+  .help-box h2{margin-top:0}
+  .help-box .lead{font-size:.98rem}
+  .replay-round{background:rgba(13,8,25,.45); border:1px solid var(--line); border-radius:14px;
+    padding:14px; margin-top:12px; text-align:left}
+  .replay-round h4{margin:0 0 8px; font-size:1.02rem}
+  .replay-cards{display:flex; flex-wrap:wrap; gap:10px; margin:8px 0}
+  .replay-card{text-align:center; width:86px}
+  .replay-card .mini-card{margin:0 auto}
+  .replay-card .rc-name{font-weight:800; font-size:.82rem; margin-top:5px; line-height:1.25}
+  .replay-card .rc-power{color:var(--muted); font-weight:700; font-size:.78rem; line-height:1.3}
+  .replay-line{color:var(--muted); font-weight:600; line-height:1.55; margin:6px 0 0; font-size:.94rem}
+  .replay-line strong{color:var(--ink)}
+  #resume-box{margin-top:16px}
   /* ---------- Anfitrión móvil y avance automático ---------- */
   .wait-line{background:rgba(255,179,64,.10); border:1px solid #6b4d12; color:#ffe1a8; border-radius:12px;
     padding:11px 14px; font-weight:700; font-size:.95rem; margin-top:12px; line-height:1.5; text-align:left}
@@ -340,6 +359,17 @@
   .cl-host-title{font-weight:900; font-size:1.02rem}
   .cl-host-waiting{color:var(--muted); font-weight:700; font-size:.92rem; line-height:1.5; margin-top:6px}
   .cl-auto-line{color:#ffe1a8; font-weight:800; font-size:.95rem; margin-top:8px}
+  /* Cuenta atrás discreta «Siguiente pantalla en 0:xx» + avance del
+     anfitrión (modo pasarse la tablet): vive en el flujo, pegada arriba
+     al hacer scroll, sin tapar el contenido de la pantalla. */
+  #auto-bar{position:sticky; top:8px; z-index:55; display:flex; align-items:center; justify-content:center;
+    gap:10px; flex-wrap:wrap; margin:12px auto 0; width:fit-content; max-width:100%;
+    background:rgba(20,12,44,.94); border:1px solid #6b4d12; color:#ffe1a8; border-radius:999px;
+    padding:6px 8px 6px 16px; font-weight:800; font-size:.92rem; box-shadow:0 10px 26px rgba(0,0,0,.45)}
+  #auto-bar button{min-height:40px; border:0; cursor:pointer; font-family:inherit; font-weight:900;
+    border-radius:999px; padding:8px 16px; font-size:.92rem; color:#22103f;
+    background:linear-gradient(180deg,#ffc766,var(--candle)); box-shadow:0 3px 0 #b96f16}
+  #auto-bar button:active{transform:translateY(2px); box-shadow:0 1px 0 #b96f16}
   .join-fields{display:grid; gap:14px; margin-top:8px}
   .join-fields label{font-size:.82rem; font-weight:800; color:var(--faint); display:block}
   .join-fields input{width:100%; margin-top:4px; background:#120b28; border:1.5px solid var(--line); border-radius:12px;
@@ -532,6 +562,14 @@
 <body>
 <div class="wrap">
 
+  <!-- Cuenta atrás de avance automático (solo modo pasarse la tablet):
+       ninguna pantalla de partida espera más de 1 minuto. -->
+  <div id="auto-bar" style="display:none" role="status">
+    <span id="auto-count">⏳ Siguiente pantalla en 1:00</span>
+    <button type="button" id="btn-auto-help">❓ ¿Qué toca ahora?</button>
+    <button type="button" id="btn-auto-advance">▶ Avanzar</button>
+  </div>
+
   <!-- ================= HOME ================= -->
   <section class="screen active" id="screen-home">
     <div class="hero">
@@ -586,10 +624,11 @@
       <div class="hint" style="margin-top:16px">🏆 <strong>Nuevo · Liga familiar y más:</strong> la pantalla no se apaga durante la partida y el móvil vibra cuando te toca. Cada partida suma puntos de liga (ganar como cazador: <strong>3</strong>; ganar como poseído: <strong>5</strong>; acertar un voto contra el poseído: <strong>+1</strong>) y la clasificación se ve al final y en la sala de espera, lista para la revancha sin volver a unirse. Con 6 o más jugadores podéis activar los <strong>equipos de ritual</strong>, en la discusión aparecerá una <strong>pregunta al azar</strong> para animar el debate, y quien se atreva puede encender el <strong>susto final</strong> en Opciones.</div>
       <div class="hint" style="margin-top:16px">🃏 <strong>Nuevo · Cartas de roles y eventos:</strong> el Cazador, el Poseído y la Vidente ya tienen su propia carta ilustrada al revelar el rol, y cada evento de la casa (Viento, Campana, Espejo, Niebla y Susurros) se anuncia con su carta, en la tablet y en los móviles.</div>
       <div class="hint" style="margin-top:16px">🎭 <strong>Nuevo · Avatares y eventos:</strong> cada jugador elige su personaje (calabaza, fantasma, momia, esqueleto, gato negro, murciélago, zombi, hombre lobo, Frankenstein, búho, araña o cuervo — sin brujas ni vampiros) y le acompañará junto a su nombre en toda la partida. Y llegan dos eventos nuevos: <strong>Apagón</strong> 🌑 (sin poderes esa ronda, en cualquier partida) y <strong>Luna llena</strong> 🌕 (la Linterna espía a dos jugadores; solo entra en la baraja con más de 6 jugadores).</div>
-      <div class="hint" style="margin-top:16px">👑 <strong>Nuevo · Anfitrión móvil y avance automático:</strong> en el modo con móviles, el primer jugador en unirse es el <strong>anfitrión en su móvil</strong>: verá a quién se está esperando y tendrá el botón <strong>«▶ Seguir»</strong> para avanzar la partida igual que desde la tablet, sin que nadie se levante. Y si una fase de espera se atasca porque alguien se despista, <strong>a los 2 minutos avanza sola</strong> (con cuenta atrás visible en el último minuto): quien no haya confirmado contará con su valor por defecto, carta de Luz o voto en blanco.</div>
-      <div class="hint" style="margin-top:16px">🕊️ <strong>Nuevo · Paz, fortuna y voto en blanco:</strong> ya no hay evento en todas las rondas: cada partida tiene <strong>exactamente una ronda de «Paz en la casa»</strong>, en una posición al azar, y los demás eventos no se repiten. Las cartas especiales (bendición, maldición, trueque y robo) se reparten en secreto <strong>al empezar la partida</strong>, una sola vez por partida, y cada una es de un solo uso. En la votación hay botón de <strong>«🤍 Voto en blanco»</strong>: si los blancos son mayoría, nadie sale y la ronda se repite con todo restaurado. Al enviar tu carta, tu móvil muestra la <strong>escena animada de la sala</strong>, y durante la discusión <strong>cada móvil enseña la misma cuenta atrás que la tablet</strong>. Y mientras quede alguna pista de linterna por confirmar, <strong>nadie puede avanzar</strong>: ni el anfitrión móvil ni la tablet (solo el avance automático a los 2 minutos).</div>
+      <div class="hint" style="margin-top:16px">👑 <strong>Nuevo · Anfitrión móvil y avance automático:</strong> en el modo con móviles, el primer jugador en unirse es el <strong>anfitrión en su móvil</strong>: verá a quién se está esperando y tendrá el botón <strong>«▶ Seguir»</strong> para avanzar la partida igual que desde la tablet, sin que nadie se levante. Y <strong>ninguna pantalla de partida espera más de 1 minuto</strong> en ningún modo: con la cuenta atrás «Siguiente pantalla en 0:xx» visible para todos, al cumplirse el minuto se avanza sola y quien no haya confirmado contará con su valor por defecto (rol confirmado, carta especial sin usar, carta de Luz sin poder, pista dada por vista, equipo aprobado o voto en blanco). El anfitrión puede pulsar <strong>«▶ Avanzar/Seguir»</strong> para pasar antes en cualquier pantalla, o <strong>«⏸ Pausar»</strong> para congelar también esa cuenta atrás. La discusión y la votación conservan sus tiempos si son menores; si se configuran más largos, el tope por pantalla es 1 minuto. Solo la sala de espera y la pantalla final no avanzan solas.</div>
+      <div class="hint" style="margin-top:16px">🕊️ <strong>Nuevo · Paz, fortuna y voto en blanco:</strong> ya no hay evento en todas las rondas: cada partida tiene <strong>exactamente una ronda de «Paz en la casa»</strong>, en una posición al azar, y los demás eventos no se repiten. Las cartas especiales (bendición, maldición, trueque y robo) se reparten en secreto <strong>al empezar la partida</strong>, una sola vez por partida, y cada una es de un solo uso. En la votación hay botón de <strong>«🤍 Voto en blanco»</strong>: si los blancos son mayoría, nadie sale y la ronda se repite con todo restaurado. Al enviar tu carta, tu móvil muestra la <strong>escena animada de la sala</strong>, y durante la discusión <strong>cada móvil enseña la misma cuenta atrás que la tablet</strong>. Y si quedan pistas de linterna por confirmar, el anfitrión puede avanzar igual con «▶ Seguir» (esas pistas se dan por vistas), y si nadie pulsa nada la pantalla avanza sola al minuto.</div>
       <div class="hint" style="margin-top:16px">👻 <strong>Nuevo · Fantasmas, pausa, trueque y tres noches:</strong> con más de 3 jugadores, el expulsado se convierte en <strong>fantasma</strong>: sigue discutiendo y su voto vale <strong>0,5</strong>. El anfitrión puede <strong>⏸ pausar</strong> la partida y congelar todos los temporizadores. Las <strong>cartas especiales</strong> (bendición, maldición, trueque, robo y el reflejo del poseído) se reparten en secreto <strong>al empezar la partida</strong>, una sola vez por partida y de un solo uso cada una, y las que se guardan se usan cuando su dueño quiera desde su bandeja privada. Y en Opciones podéis elegir el modo <strong>🌙 Tres noches</strong>: tres partidas seguidas con dificultad creciente y un ganador de la casa. La <strong>tabla de puntuaciones</strong> ahora trae cuatro rankings: 🏆 General, 🎯 Más aciertos, 🏹 Mejor cazador (cada voto positivo contra el poseído, 1 punto) y 👹 Mejor poseído, el que mejor miente. En el modo con móviles, tras revelarse el ritual verás en tu móvil el <strong>tablero de la ronda</strong> con todas las cartas sobre la mesa, mezcladas y sin nombres, igual que en la tablet.</div>
       <div class="hint" style="margin-top:16px">📱 <strong>Nuevo · Partida portable (solo móviles):</strong> ¿sin tablet? Un móvil hace de anfitrión: crea la sala, enseña el <strong>QR</strong> en su pantalla y juega desde ese mismo móvil como un jugador más. Los demás escanean el QR y entran en la sala. Y <strong>todos ven todo el juego público en su propio móvil</strong> —ronda, marcador, evento, cartas reveladas, discusión con su cuenta atrás, votación, expulsión y final— con las pestañas <strong>«🎲 Juego / 🙋 Mi turno»</strong> de abajo: el tablero público en una y lo secreto (rol, cartas, poderes y voto) solo en la otra. La música y el narrador suenan solo desde el móvil anfitrión, para que no se dupliquen.</div>
+      <div id="resume-box" style="display:none"></div>
       <div class="btnrow">
         <button class="btn green" id="btn-portable-create">📱 Crear partida portable (solo móviles, sin tablet)</button>
         <button class="btn" id="btn-host-create">📲 Crear partida con móviles (tablet = tablero)</button>
@@ -624,14 +663,15 @@
         <label class="opt"><span><span class="opt-t">🌑 Terror creciente</span><span class="opt-d">Si el espíritu va ganando (más rituales saboteados que logrados), la música y los efectos se vuelven más intensos.</span></span><span class="switch"><input type="checkbox" id="opt-intensidad" checked><span class="sl"></span></span></label>
         <label class="opt"><span><span class="opt-t">🏅 Estadísticas finales</span><span class="opt-d">Al terminar: mejor detective, poseído más escurridizo y quién acertó más votos.</span></span><span class="switch"><input type="checkbox" id="opt-stats" checked><span class="sl"></span></span></label>
         <label class="opt"><span><span class="opt-t">📜 Resumen de la partida</span><span class="opt-d">Al terminar, un resumen ronda a ronda de rituales, eventos y expulsiones.</span></span><span class="switch"><input type="checkbox" id="opt-resumen" checked><span class="sl"></span></span></label>
-        <div class="opt"><span><span class="opt-t">⏱️ Tiempo de discusión</span><span class="opt-d">Cuánto dura el debate antes de pasar a votar automáticamente.</span></span><select id="opt-discuss" aria-label="Tiempo de discusión"><option value="30">30 s</option><option value="60" selected>1 min</option><option value="90">1 min 30 s</option><option value="120">2 min</option></select></div>
-        <div class="opt"><span><span class="opt-t">🗳️ Tiempo por voto</span><span class="opt-d">Segundos para votar; si se agotan, el voto cuenta en blanco.</span></span><select id="opt-vote" aria-label="Tiempo por voto"><option value="10">10 s</option><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option></select></div>
+        <div class="opt"><span><span class="opt-t">⏱️ Tiempo de discusión</span><span class="opt-d">Cuánto dura el debate antes de pasar a votar automáticamente. Tope por pantalla: 1 minuto, aunque elijas más.</span></span><select id="opt-discuss" aria-label="Tiempo de discusión"><option value="30">30 s</option><option value="60" selected>1 min</option><option value="90">1 min 30 s</option><option value="120">2 min</option></select></div>
+        <div class="opt"><span><span class="opt-t">🗳️ Tiempo por voto</span><span class="opt-d">Segundos para votar; si se agotan, el voto cuenta en blanco. Tope por pantalla: 1 minuto.</span></span><select id="opt-vote" aria-label="Tiempo por voto"><option value="10">10 s</option><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option></select></div>
         <label class="opt"><span><span class="opt-t">🎵 Música de terror</span><span class="opt-d">El ambiente sonoro de la casa (también está el botón «Música», abajo a la derecha).</span></span><span class="switch"><input type="checkbox" id="opt-music" checked><span class="sl"></span></span></label>
         <label class="opt"><span><span class="opt-t">🔊 Efectos de sonido</span><span class="opt-d">Campanas, puertas, susurros… (botón «Efectos», abajo a la derecha).</span></span><span class="switch"><input type="checkbox" id="opt-sfx" checked><span class="sl"></span></span></label>
         <label class="opt"><span><span class="opt-t">🎙️ Voz del narrador</span><span class="opt-d">La voz grave que anuncia los momentos públicos (botón «Voz», abajo a la derecha).</span></span><span class="switch"><input type="checkbox" id="opt-voice" checked><span class="sl"></span></span></label>
         <label class="opt"><span><span class="opt-t">👥 Equipos de ritual</span><span class="opt-d" id="equipos-hint">Un líder rotativo propone quién participa en cada ritual y el grupo lo aprueba o lo rechaza votando. Solo los del equipo juegan carta esa ronda.</span></span><span class="switch"><input type="checkbox" id="opt-equipos"><span class="sl"></span></span></label>
         <label class="opt"><span><span class="opt-t">😱 Susto final</span><span class="opt-d">Un sobresalto con imagen y sonido en el momento en que se revela quién era el poseído. Solo para valientes.</span></span><span class="switch"><input type="checkbox" id="opt-susto"><span class="sl"></span></span></label>
         <label class="opt"><span><span class="opt-t">👻 Fantasma del expulsado</span><span class="opt-d">Solo con más de 3 jugadores: quien sea expulsado se convierte en fantasma. Sigue en la discusión y vota en las expulsiones, pero su voto vale 0,5; ya no juega cartas, ni usa poderes, ni entra en equipos ni recibe cartas secretas. Con 3 jugadores no hay fantasmas: el expulsado queda fuera, como siempre.</span></span><span class="switch"><input type="checkbox" id="opt-fantasma" checked><span class="sl"></span></span></label>
+        <label class="opt"><span><span class="opt-t">⚖️ Equilibrio 3 jugadores</span><span class="opt-d">Solo en partidas de exactamente 3 jugadores: cada cazador tendrá una <strong>segunda Linterna espía</strong> (2 usos en total; el poseído sigue con 1), para compensar que sois pocos contra el espíritu. Con 4 o más jugadores no tiene ningún efecto.</span></span><span class="switch"><input type="checkbox" id="opt-equilibrio3"><span class="sl"></span></span></label>
         <label class="opt"><span><span class="opt-t">✨ Cartas especiales</span><span class="opt-d">Bendición, Maldición, Trueque y Robo se reparten en secreto al empezar la partida (primera ronda; en Tres noches, una vez por noche), cada una a un jugador al azar —distintos siempre que se pueda— y cada una es de un solo uso: se guardan en la bandeja privada y su dueño puede usarlas al empezar cualquier ronda. Con la Maldición, su dueño hace que otro jugador pierda sus poderes durante esa ronda. Además, un poseído guarda en secreto la Carta de reflejo desde el inicio, que esconde su Falsa Luz de la Linterna una vez y nunca cambia de manos. Solo se anuncia qué cartas se han repartido, nunca a quién.</span></span><span class="switch"><input type="checkbox" id="opt-especiales" checked><span class="sl"></span></span></label>
         <div class="opt"><span><span class="opt-t">🌙 Modo de juego</span><span class="opt-d">«Tres noches»: 3 partidas seguidas con los mismos jugadores y puntuación acumulada. Noche 1 normal (con su ronda de Paz); Noche 2 sin Paz y tiempos reducidos un 25%; Noche 3 sin Paz, tiempos a la mitad y el poseído puede usar su Falsa Luz dos veces. Al final de la tercera noche se proclama al ganador de la casa.</span></span><select id="opt-noches" aria-label="Modo de juego"><option value="1" selected>Partida única</option><option value="3">Tres noches</option></select></div>
       </div>
@@ -886,6 +926,7 @@
       <div class="mp-progress" id="mp-progress"></div>
       <div id="mp-wait" class="wait-line" style="display:none"></div>
       <div class="btnrow" id="mp-pause-row" style="display:none">
+        <button class="btn ghost-btn" id="mp-btn-help">❓ ¿Qué toca ahora?</button>
         <button class="btn ghost-btn" id="mp-btn-pause">⏸ Pausa</button>
       </div>
       <div class="btnrow">
@@ -930,6 +971,7 @@
         <div id="cl-board-body"></div>
         <div class="mp-progress" id="cl-board-progress"></div>
         <div id="cl-board-wait" class="wait-line" style="display:none"></div>
+        <div class="btnrow"><button class="btn ghost-btn" id="cl-board-help">❓ ¿Qué toca ahora?</button></div>
       </div>
     </div>
     <div id="cl-private-wrap">
@@ -939,6 +981,7 @@
         <div class="cl-host-waiting" id="cl-host-waiting"></div>
         <div class="cl-auto-line" id="cl-auto-line" style="display:none"></div>
         <div class="btnrow" id="cl-host-btnrow" style="display:none"><button class="btn green" id="cl-btn-seguir">▶ Seguir</button></div>
+        <div class="btnrow" id="cl-help-btnrow" style="display:none"><button class="btn ghost-btn" id="cl-btn-help">❓ ¿Qué toca ahora?</button></div>
         <div class="btnrow" id="cl-pause-btnrow" style="display:none"><button class="btn ghost-btn" id="cl-btn-pause">⏸ Pausa</button></div>
       </div>
       <span class="big-emoji" id="cl-emoji">📱</span>
@@ -958,6 +1001,17 @@
     <button type="button" class="pt-tab active" id="pt-tab-board">🎲 <span>Juego</span></button>
     <button type="button" class="pt-tab" id="pt-tab-mine">🙋 <span>Mi turno</span><span class="pt-dot" id="pt-mine-dot" style="display:none"></span></button>
   </nav>
+
+  <div class="modal-overlay" id="help-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-box help-box">
+      <span class="big-emoji">❓</span>
+      <h2 id="help-title">¿Qué toca ahora?</h2>
+      <div id="help-body"></div>
+      <div class="btnrow">
+        <button class="btn" id="btn-help-close">Entendido · Volver al juego</button>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-overlay" id="confirm-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="confirm-text">
     <div class="modal-box">
@@ -1266,7 +1320,7 @@
   function defaultSettings(){
     return { eventos:true, espejo:true, recarga:true, vidente:true,
              intensidad:true, stats:true, resumen:true, discuss:60, vote:20,
-             equipos:false, susto:false, fantasma:true, especiales:true, noches:1 };
+             equipos:false, susto:false, fantasma:true, especiales:true, noches:1, equilibrio3:false };
   }
   function readSettings(){
     var s = defaultSettings();
@@ -1276,6 +1330,7 @@
     t("opt-stats","stats"); t("opt-resumen","resumen");
     t("opt-susto","susto");
     t("opt-fantasma","fantasma"); t("opt-especiales","especiales");
+    t("opt-equilibrio3","equilibrio3"); /* solo actúa en partidas de 3 */
     var nn = $("opt-noches"); if (nn) s.noches = parseInt(nn.value, 10) === 3 ? 3 : 1;
     /* Equipos de ritual: solo con 6 o más jugadores; con menos, la
        opción queda desactivada y no se aplica aunque quedara marcada. */
@@ -1285,9 +1340,12 @@
     var v = $("opt-vote"); if (v) s.vote = parseInt(v.value, 10) || 20;
     return s;
   }
-  /* Tiempos efectivos de esta ronda (el evento puede recortarlos a la mitad) */
-  function effDiscussSecs(st, ev){ var s = st.discuss; if (ev && ev.id === "viento") s = Math.max(10, Math.round(s / 2)); return s; }
-  function effVoteSecs(st, ev){ var s = st.vote; if (ev && ev.id === "campana") s = Math.max(5, Math.round(s / 2)); return s; }
+  /* Tiempos efectivos de esta ronda (el evento puede recortarlos a la
+     mitad). REGLA DE RITMO: ninguna pantalla de partida espera más de
+     1 minuto, así que discusión y voto conservan su tiempo configurado
+     solo si es menor de 60 s; si supera el minuto, el tope es 60 s. */
+  function effDiscussSecs(st, ev){ var s = st.discuss; if (ev && ev.id === "viento") s = Math.max(10, Math.round(s / 2)); return Math.min(60, s); }
+  function effVoteSecs(st, ev){ var s = st.vote; if (ev && ev.id === "campana") s = Math.max(5, Math.round(s / 2)); return Math.min(60, s); }
   function fmtSecs(s){ return Math.floor(s / 60) + ":" + ((s % 60) < 10 ? "0" : "") + (s % 60); }
   /* Texto del efecto REALMENTE aplicado por el evento de la ronda, con las
      cifras efectivas de esta partida: es el que se muestra en pantalla en
@@ -1511,13 +1569,14 @@
   var G = null;
   function newGameState(names, avatars){
     return {
-      players: names.map(function(n, i){ return { name:n, avatar: (avatars && avatars[i]) || AVATARS[i % AVATARS.length].id, role:"cazador", alive:true, ghost:false, linterna:true, amuleto:true, falsa:true, falsaUses:1, espejo:true, vidente:false, protegido:false, stored:[], reflejo:false, stats:{ correct:0, received:0, cast:0, possPts:0, sab:0 } }; }),
+      players: names.map(function(n, i){ return { name:n, avatar: (avatars && avatars[i]) || AVATARS[i % AVATARS.length].id, role:"cazador", alive:true, ghost:false, linterna:true, linternaUses:1, linternaMax:1, amuleto:true, falsa:true, falsaUses:1, espejo:true, vidente:false, protegido:false, stored:[], reflejo:false, stats:{ correct:0, received:0, cast:0, possPts:0, sab:0 } }; }),
       round: 1, won: 0, sabotaged: 0, streak: 0,
       passIdx: 0, passList: [], passNext: null,
       missionVotes: [], expelledThisRound: null, lastExpulsion: null,
       turnPower: null, spyQueue: [], spyIdx: 0, afterSpy: "round", spyPickedBy: {},
       settings: defaultSettings(), event: null, eventDeck: shuffledEventDeck(names.length), seerKnows: null,
-      log: [], curSpied: {}, curVotes: [], prevSpied: {}, prevVotes: [],
+      log: [], history: [], curHistory: null, pendingSpecialHistory: [], curBlankVoters: [],
+      curSpied: {}, curVotes: [], prevSpied: {}, prevVotes: [],
       discussTotal: 60, voteTotal: 20,
       finalVotePending: false,
       leagueAwarded: false,
@@ -1561,7 +1620,213 @@
     var h = $(id).querySelector("h1,h2");
     $("live").textContent = h ? h.textContent : "";
     syncRoundVideos();
+    passAutoOnShow(id); /* ritmo: ninguna pantalla espera más de 1 minuto */
   }
+
+  /* ================================================================
+     RITMO DE PARTIDA · AVANCE AUTOMÁTICO A 1 MINUTO (pasarse la tablet)
+     Ninguna pantalla de partida se queda esperando más de 60 segundos:
+     cada pantalla en marcha muestra la cuenta atrás discreta
+     «Siguiente pantalla en 0:xx» y, al cumplirse el minuto, avanza
+     sola con el valor por defecto seguro de esa pantalla (rol
+     confirmado, carta especial sin usar, carta de Luz sin poder,
+     pista de linterna dada por vista, equipo aprobado —o propuesta
+     completada por defecto— y voto en blanco). El anfitrión puede
+     pulsar «▶ Avanzar» en la barra para pasar antes en cualquier
+     pantalla, y «⏸ Pausar» congela también esta cuenta atrás hasta
+     reanudar (ver passSetPaused). Discusión y votación conservan su
+     temporizador propio, ya recortado a 60 s como máximo en
+     effDiscussSecs/effVoteSecs: la barra solo lo refleja. La pantalla
+     final, la preparación y el inicio no avanzan solos.
+     ================================================================ */
+  var PASS_AUTO_SCREENS = { "screen-pass":true, "screen-role":true, "screen-round":true,
+    "screen-mission":true, "screen-mission-result":true, "screen-spy-pick":true,
+    "screen-spy":true, "screen-mirror":true, "screen-usecards":true,
+    "screen-notice":true, "screen-discuss":true, "screen-vote":true,
+    "screen-expulsion":true, "screen-team":true };
+  var passAuto = { screen:null, deadline:0, remaining:0, timerId:null, mode:"deadline" };
+  function passAutoPaint(left){
+    var bar = $("auto-bar"), cnt = $("auto-count");
+    if (!bar || !cnt) return;
+    bar.style.display = "flex";
+    cnt.textContent = "⏳ Siguiente pantalla en " + fmtSecs(Math.max(0, left));
+  }
+  function passAutoStop(hide){
+    if (passAuto.timerId){ clearInterval(passAuto.timerId); passAuto.timerId = null; }
+    passAuto.screen = null; passAuto.deadline = 0; passAuto.remaining = 0;
+    if (hide){ var bar = $("auto-bar"); if (bar) bar.style.display = "none"; }
+  }
+  window.PASS_AUTO_STOP = function(){ passAutoStop(true); };
+  function passAutoLeft(){
+    if (passAuto.mode === "timer"){
+      /* Discusión/voto: manda su temporizador propio (tope 60 s). */
+      return Math.max(0, passAuto.screen === "screen-discuss" ? timerLeft : voteTimerLeft);
+    }
+    return Math.max(0, Math.ceil((passAuto.deadline - Date.now()) / 1000));
+  }
+  function passAutoTick(){
+    if (!G || G.paused || !passAuto.screen) return;
+    var el = $(passAuto.screen);
+    if (!el || !el.classList.contains("active")){ passAutoStop(true); return; }
+    var left = passAutoLeft();
+    passAutoPaint(left);
+    /* Hueco de narrador 31 (aviso antes del avance automático): suena
+       una vez por pantalla pública cuando quedan 15 segundos. Si el
+       archivo assets/narrador/31.mp3 aún no existe, queda en silencio,
+       sin voz sintética, como el resto de huecos. */
+    if (left <= 15 && left > 0 && !passAuto.warned31 &&
+        (passAuto.screen === "screen-round" || passAuto.screen === "screen-mission-result" ||
+         passAuto.screen === "screen-discuss" || passAuto.screen === "screen-expulsion")){
+      passAuto.warned31 = true;
+      narrate("Quedan pocos segundos: la pantalla avanzará sola.", 31);
+    }
+    if (passAuto.mode === "deadline" && left <= 0) passAutoAdvance();
+  }
+  function passAutoStart(){
+    if (passAuto.timerId) clearInterval(passAuto.timerId);
+    passAutoPaint(passAutoLeft());
+    passAuto.timerId = setInterval(passAutoTick, 250);
+  }
+  function passAutoOnShow(id){
+    if (!G || !PASS_AUTO_SCREENS[id]){ passAutoStop(true); return; }
+    if (passAuto.timerId){ clearInterval(passAuto.timerId); passAuto.timerId = null; }
+    passAuto.screen = id;
+    passAuto.warned31 = false;
+    /* La pantalla de «pasa la tablet» del voto ya corre con el tiempo
+       por voto (arrancado en nextVotePass): la barra refleja ese. */
+    passAuto.mode = (id === "screen-discuss" || id === "screen-vote" ||
+                     (id === "screen-pass" && voteTimerId)) ? "timer" : "deadline";
+    passAuto.deadline = Date.now() + 60000;
+    passAuto.remaining = 60000;
+    if (G.paused){ passAutoPaint(passAutoLeft()); return; }
+    passAutoStart();
+  }
+  /* Pausa del anfitrión: la cuenta atrás se congela con lo que quedaba
+     y al reanudar sigue desde ahí, sin regalar ni robar segundos. */
+  function passAutoFreeze(){
+    if (passAuto.timerId){ clearInterval(passAuto.timerId); passAuto.timerId = null; }
+    if (passAuto.screen && passAuto.mode === "deadline")
+      passAuto.remaining = Math.max(0, passAuto.deadline - Date.now());
+  }
+  function passAutoResume(){
+    if (!G || G.paused || !passAuto.screen) return;
+    if (passAuto.mode === "deadline") passAuto.deadline = Date.now() + (passAuto.remaining || 60000);
+    passAutoStart();
+  }
+  function passAutoBlankVote(){
+    stopVoteTimer();
+    var cur = G.passList[G.passIdx];
+    G.blankVotes = (G.blankVotes || 0) + voteWeight(cur); /* voto en blanco por defecto */
+    if (cur) (G.curBlankVoters = G.curBlankVoters || []).push(playerLabel(cur));
+    sfxPlay("vote");
+    if (navigator.vibrate) navigator.vibrate(30);
+    G.passIdx++;
+    nextVotePass();
+  }
+  /* Avanzar ya (botón «▶ Avanzar» del anfitrión) o al cumplirse el
+     minuto: en ambos casos se aplica el valor por defecto seguro. */
+  function passAutoAdvance(){
+    if (!G || G.paused || !passAuto.screen) return;
+    var id = passAuto.screen;
+    passAutoStop(true);
+    switch(id){
+      case "screen-pass":
+        if (voteTimerId){ passAutoBlankVote(); break; }
+        var fn = G.passNext; G.passNext = null; if (fn) fn();
+        break;
+      case "screen-role": $("btn-role-hide").click(); break; /* rol confirmado */
+      case "screen-round": $("btn-start-mission").click(); break;
+      case "screen-usecards": finishUseTurn(); break; /* carta especial sin usar */
+      case "screen-notice": $("btn-notice-ok").click(); break;
+      case "screen-mission": {
+        /* Carta de Luz y sin poder, aunque hubiera tocado un poder. */
+        G.turnPower = null;
+        var pb = $("mission-powers");
+        if (pb) pb.querySelectorAll(".power-toggle").forEach(function(x){ x.classList.remove("selected"); });
+        var luz = $("mission-choices").querySelector('[data-vote="luz"]');
+        if (luz) luz.click();
+        break;
+      }
+      case "screen-mirror": $("btn-mirror-next").click(); break;
+      case "screen-mission-result": $("btn-mr-next").click(); break;
+      case "screen-spy-pick": G.spyIdx++; nextSpyPass(); break; /* pista dada por vista */
+      case "screen-spy": $("btn-spy-next").click(); break; /* pista dada por vista */
+      case "screen-discuss": afterDiscuss(); break;
+      case "screen-vote": passAutoBlankVote(); break;
+      case "screen-expulsion": $("btn-exp-next").click(); break;
+      case "screen-team": {
+        var yes = $("btn-team-yes"), nxt = $("btn-team-next"), conf = $("btn-team-confirm");
+        if (yes) yes.click(); /* equipo aprobado por defecto */
+        else if (nxt) nxt.click();
+        else if (conf){
+          /* Propuesta incompleta: se completa por defecto con los
+             siguientes jugadores de la lista y se propone. */
+          var guard = 0;
+          while (conf.disabled && guard++ < 12){
+            var cand = $("team-picks") ? $("team-picks").querySelector(".vote-btn:not(.selected)") : null;
+            if (!cand) break;
+            cand.click();
+            conf = $("btn-team-confirm");
+            if (!conf) break;
+          }
+          if (conf && !conf.disabled) conf.click();
+        }
+        break;
+      }
+    }
+  }
+  $("btn-auto-advance").addEventListener("click", function(){ passAutoAdvance(); });
+
+  /* ================================================================
+     AYUDA «¿QUÉ TOCA AHORA?»
+     Botón visible en partida en los tres modos (barra de la tablet,
+     tablero anfitrión y móviles). Abre una ayuda breve según la fase:
+     qué hacer ahora, qué significan poderes y cartas especiales y
+     qué pasa si se acaba el minuto. Abrirla NO pausa la cuenta
+     atrás: solo «⏸ Pausar» del anfitrión la congela.
+     ================================================================ */
+  function helpForPhase(key){
+    var common = '<p class="lead">⚡ <strong>Poderes (1 uso por partida, salvo recarga o equilibrio a 3):</strong> 🔦 Linterna espía — al acabar el ritual ves en secreto la carta exacta de un jugador, incluida su Falsa Luz (salvo Reflejo). 🧿 Amuleto — si eres el más votado esta ronda, no sales. 🪞 Espejo retrovisor — desde la ronda 2, quién te espió y quién votó contra ti en la ronda anterior.</p>' +
+      '<p class="lead">✨ <strong>Cartas especiales guardadas</strong> (repartidas en secreto en la primera ronda, un solo uso, se usan al empezar una ronda): ✨ Bendición — esa ronda ignoras los bloqueos del evento y te libras de la Maldición. ☠️ Maldición — otro jugador pierde sus poderes esa ronda. 🕵️ Robo — quitas una Bendición guardada sin usar. 🔀 Trueque — intercambiáis vuestras cartas guardadas. 🪞 Reflejo — solo el poseído: esconde su Falsa Luz de la Linterna una vez.</p>';
+    var M = {
+      roles: ["🔮 Toca mirar los roles", "Cada jugador mira su rol en secreto y pulsa «Lo he memorizado». Nadie debe enseñar su pantalla.", "Al cumplirse el minuto, los roles sin confirmar se dan por vistos y empieza la ronda 1."],
+      round: ["🕯️ Toca empezar la ronda", "Leed el ritual y el evento de la ronda (si lo hay): su efecto ya está aplicado. Cuando estéis listos, empezad el ritual.", "Al cumplirse el minuto, el ritual empieza solo."],
+      usecards: ["🎒 Toca decidir tus cartas guardadas", "Quien tenga cartas especiales guardadas decide en secreto si usa UNA ahora o la guarda para otra ronda. En el tablero se ve quién ya decidió (✓) y quién falta (🕐), sin decir qué eligió.", "Al cumplirse el minuto, quien no haya decidido cuenta como que pasa: su carta queda sin usar."],
+      teamPropose: ["👑 Toca proponer equipo", "El líder elige quién participa en el ritual de esta ronda. Solo el equipo jugará carta.", "Al cumplirse el minuto, se propone un equipo por defecto (el líder y los siguientes jugadores) y se pasa a votarlo."],
+      teamVote: ["🗳️ Toca votar el equipo", "Cada jugador aprueba o rechaza en secreto el equipo propuesto. En el tablero se ve quién ya votó (✓) y quién falta (🕐).", "Al cumplirse el minuto, quien no haya votado cuenta como que aprueba el equipo."],
+      mission: ["🃏 Toca jugar tu carta del ritual", "Cada jugador vivo elige en secreto su carta (Luz; el poseído puede sabotear con Sombra o su Falsa Luz) y, si quiere, activa un poder. En el tablero se ve quién ya actuó (✓) y quién falta (🕐), sin revelar su carta.", "Al cumplirse el minuto, quien no haya elegido cuenta con carta de Luz y sin poder."],
+      result: ["🌑 Toca mirar el resultado del ritual", "Las cartas se han revelado mezcladas y sin nombres: se ve qué se ha jugado (también la Falsa Luz si apareció), pero no quién. Comentadlo… y sospechad.", "Al cumplirse el minuto, se sigue solo: pistas de linterna, discusión o siguiente ronda, según toque."],
+      spy: ["🔦 Toca leer las pistas de linterna", "Quien encendió su Linterna elige a quién espiar y lee su pista en secreto. En público solo se dice cuántas pistas faltan, nunca quién tiene la linterna.", "Al cumplirse el minuto, las pistas sin confirmar se dan por vistas y la partida sigue."],
+      discuss: ["🗣️ Toca discutir", "Hablad en voz alta: ¿quién actúa raro? ¿Quién jugó la Sombra o la Falsa Luz? La pregunta de la pantalla ayuda a empezar.", "Cuando la cuenta atrás llegue a cero (máximo 1 minuto), pasaréis automáticamente a votar la expulsión."],
+      vote: ["🗳️ Toca votar la expulsión", "Cada jugador vota en secreto a quién expulsar, o pulsa «🤍 Voto en blanco» (si los blancos son mayoría, nadie sale y la ronda se repite). En el tablero se ve quién ya votó (✓) y quién falta (🕐).", "Al acabarse el tiempo (máximo 1 minuto), quien no haya votado cuenta como voto en blanco."],
+      expulsion: ["🚪 Toca mirar la expulsión", "Este es el resultado de la votación: quién sale de la casa (o si el amuleto, un empate o los votos en blanco lo han impedido).", "Al cumplirse el minuto, se sigue solo a la siguiente ronda, a repetir la ronda o al final, según toque."],
+      pass: ["📱 Pasa el aparato", "Entrega la tablet al jugador indicado sin mirar su pantalla secreta.", "Al cumplirse el minuto, la pantalla avanza sola a su turno secreto."],
+      notice: ["📩 Aviso privado", "Lee tu aviso en secreto y ocúltalo antes de seguir. Nadie más debe verlo.", "Al cumplirse el minuto, el aviso se da por leído y la partida sigue."],
+      mirror: ["🪞 Tu espejo retrovisor", "Esto solo lo sabes tú: quién te espió y quién votó contra ti en la ronda anterior.", "Al cumplirse el minuto, se da por visto y la partida sigue."],
+      lobby: ["📲 Sala de espera", "Esperad a que entren todos los jugadores escaneando el QR o escribiendo el código. El anfitrión ajusta las opciones y empieza la partida.", "La sala de espera no avanza sola: empezáis cuando el anfitrión pulse «Empezar»."],
+      over: ["🏆 Fin de la partida", "Ya se conocen los roles. Mirad las estadísticas, la repetición «Así fue la partida» y la liga; luego, revancha si queréis.", "La pantalla final no avanza sola."]
+    };
+    var e = M[key] || ["❓ ¿Qué toca ahora?", "Sigue las indicaciones de la pantalla: cada jugador actúa en secreto desde su aparato o al pasarse la tablet.", "Ninguna pantalla de partida espera más de 1 minuto: al cumplirse, se avanza con los valores por defecto."];
+    return { title: e[0], body: '<p class="lead">' + e[1] + '</p>' + common +
+      '<p class="lead">⏳ <strong>Si se acaba el minuto:</strong> ' + e[2] + ' El anfitrión puede pulsar «▶ Avanzar/Seguir» para pasar antes o «⏸ Pausar» para congelar la cuenta atrás.</p>' };
+  }
+  window.HELP_FOR_PHASE = helpForPhase;
+  function showHelp(key){
+    var h = helpForPhase(key);
+    $("help-title").textContent = h.title;
+    $("help-body").innerHTML = h.body;
+    $("help-modal").style.display = "flex";
+  }
+  window.SHOW_HELP = showHelp;
+  $("btn-help-close").addEventListener("click", function(){ $("help-modal").style.display = "none"; });
+  $("btn-auto-help").addEventListener("click", function(){
+    var map = { "screen-pass":"pass", "screen-role":"roles", "screen-round":"round",
+      "screen-mission":"mission", "screen-mission-result":"result", "screen-spy-pick":"spy",
+      "screen-spy":"spy", "screen-mirror":"mirror", "screen-usecards":"usecards",
+      "screen-notice":"notice", "screen-discuss":"discuss", "screen-vote":"vote",
+      "screen-expulsion":"expulsion", "screen-team":"teamVote" };
+    showHelp(map[passAuto.screen] || "mission");
+  });
   document.querySelectorAll("[data-goto]").forEach(function(b){
     b.addEventListener("click", function(){ stopTimer(); show(b.getAttribute("data-goto")); });
   });
@@ -1712,6 +1977,14 @@
     var idx = shuffle(names.map(function(_,i){ return i; }));
     var np = numPossessedTotal(names.length);
     for (var k=0;k<np;k++) G.players[idx[k]].role = "poseido";
+    /* Equilibrio 3 jugadores (opcional, desactivado por defecto):
+       solo en partidas de exactamente 3, cada cazador recibe una
+       segunda Linterna espía (2 usos); el poseído sigue con 1. */
+    if (G.settings.equilibrio3 && names.length === 3){
+      G.players.forEach(function(p){
+        if (p.role === "cazador"){ p.linternaUses = 2; p.linternaMax = 2; p.linterna = true; }
+      });
+    }
     /* Noche 3 de Tres noches: el poseído puede usar su Falsa Luz DOS veces. */
     if (G.nightTotal === 3 && G.night === 3){
       G.players.forEach(function(p){ if (p.role === "poseido") p.falsaUses = 2; });
@@ -1899,7 +2172,8 @@
     } else {
       title.textContent = "Eres cazador/a"; title.className = "role-name hunter";
       img.src = IMG_CAZADORA; img.alt = "Ilustración de una cazadora de fantasmas con una linterna encendida";
-      desc.innerHTML = "Tu misión es proteger la casa. En cada ritual aportas la carta de <strong>Luz</strong>… pero ya no es lo único que puedes hacer: una vez por partida puedes espiar con tu 🔦 <strong>Linterna</strong> la carta de otro jugador, y otra vez salvarte con tu 🧿 <strong>Amuleto</strong> si van a expulsarte. Observa bien: uno de ellos miente… y sabotea.";
+      desc.innerHTML = "Tu misión es proteger la casa. En cada ritual aportas la carta de <strong>Luz</strong>… pero ya no es lo único que puedes hacer: una vez por partida puedes espiar con tu 🔦 <strong>Linterna</strong> la carta de otro jugador, y otra vez salvarte con tu 🧿 <strong>Amuleto</strong> si van a expulsarte. Observa bien: uno de ellos miente… y sabotea." +
+        ((p.linternaMax || 1) > 1 ? "<br><br>⚖️ <strong>Equilibrio a 3 jugadores:</strong> tienes una <strong>segunda Linterna espía</strong> (2 usos en total), porque sois pocos contra el espíritu." : "");
       if (p.vidente && G.seerKnows){
         allies.style.display = "block";
         allies.textContent = "🔮 Eres la VIDENTE de la casa: tu don te ha revelado que " + nameToLabel(G.seerKnows.known) + " NO es el poseído. Guárdate el secreto… o úsalo para protegerle.";
@@ -2003,7 +2277,7 @@
        la carta especial de la ronda, quien tenga cartas en su bandeja
        privada decide si usa UNA o pasa, antes de elegir su carta del
        ritual. Nadie puede saltarse su decisión: si un despistado no
-       confirma en 2 minutos, su turno pasa solo sin usar nada. */
+       confirma en 1 minuto, su pantalla avanza sola sin usar nada. */
     startUseWindow(function(){ proceedToMissionEntry(); });
   });
   function proceedToMissionEntry(){
@@ -2033,11 +2307,10 @@
     nextUsePass();
   }
   function armUseTimer(){
-    if (useTimerId) clearTimeout(useTimerId);
-    useTimerId = setTimeout(function(){
-      useTimerId = null;
-      if (G && G.usePending) finishUseTurn();
-    }, 120000);
+    /* Sin temporizador propio: la ventana de cartas avanza con la
+       cuenta atrás general de 1 minuto por pantalla (passAutoOnShow),
+       y quien no decida cuenta como que pasa, sin usar su carta. */
+    if (useTimerId){ clearTimeout(useTimerId); useTimerId = null; }
   }
   function nextUsePass(){
     if (G.useIdx >= G.useQueue.length){ resolveUseActions(); return; }
@@ -2107,6 +2380,10 @@
   function resolveUseActions(){
     var actions = shuffle((G.useActions || []).slice());
     G.useActions = [];
+    G.pendingSpecialHistory = actions.map(function(a){
+      return { player: playerLabel(a.player), kind: a.kind,
+               target: a.target ? playerLabel(a.target) : null };
+    });
     var notices = [];
     function note(to, text){ if (to) notices.push({ player: to, text: text }); }
     actions.forEach(function(a){
@@ -2216,7 +2493,7 @@
     var snap = { won: G.won, sabotaged: G.sabotaged, streak: G.streak,
                  finalVotePending: !!G.finalVotePending, logLen: G.log.length, players: {} };
     G.players.forEach(function(p){
-      snap.players[p.name] = { linterna: p.linterna, amuleto: p.amuleto, espejo: p.espejo,
+      snap.players[p.name] = { linterna: p.linterna, linternaUses: p.linternaUses, linternaMax: p.linternaMax, amuleto: p.amuleto, espejo: p.espejo,
         falsa: p.falsa, falsaUses: p.falsaUses, protegido: p.protegido, correct: p.stats.correct, received: p.stats.received,
         cast: p.stats.cast, possPts: p.stats.possPts, sab: p.stats.sab };
     });
@@ -2237,7 +2514,7 @@
     G.players.forEach(function(p){
       var s = snap.players[p.name];
       if (s){
-        p.linterna = s.linterna; p.amuleto = s.amuleto; p.espejo = s.espejo;
+        p.linterna = s.linterna; p.linternaUses = (typeof s.linternaUses === "number") ? s.linternaUses : (s.linterna ? 1 : 0); p.linternaMax = s.linternaMax || 1; p.amuleto = s.amuleto; p.espejo = s.espejo;
         p.falsa = s.falsa; p.falsaUses = (typeof s.falsaUses === "number") ? s.falsaUses : (s.falsa ? 1 : 0);
         p.protegido = s.protegido;
         p.stats.correct = s.correct; p.stats.received = s.received;
@@ -2425,7 +2702,7 @@
     else if (p.reflejo) luckBanner += '<div class="luck-line reflejo"><span>🪞 <strong>Guardas en secreto la Carta de reflejo:</strong> si te espían con la Linterna en la ronda en que juegues tu Falsa Luz, la linterna verá «Luz» y tu Falsa Luz quedará escondida.</span></div>';
     var pbox = $("mission-powers");
     pbox.innerHTML = luckBanner +
-      '<button class="power-toggle" data-power="linterna"' + (p.linterna && !linBlocked ? "" : " disabled") + '>' + powerArtImg("linterna") + '<span><span class="pt">Linterna espía' + (!p.linterna ? " · ya usada" : hasCurse ? " · te han maldecido ☠️" : forcedNo ? " · sin poderes esta ronda (equipo impuesto)" : (apagon && !hasFavor) ? " · bloqueada por el Apagón 🌑" : ((ev && ev.id === "espejo") && !hasFavor) ? " · bloqueada por el evento 🪞" : lunaOn ? " · 🌕 Luna llena: espiarás a DOS" : hasFavor && (apagon || (ev && ev.id === "espejo")) ? " · ✨ tu Bendición activada te deja usarla" : "") + '</span><span class="pd">' + (lunaOn ? "Luna llena: al acabar el ritual podrás espiar a DOS jugadores, uno tras otro." : "Al acabar el ritual, elegirás a qué jugador espiar y verás en secreto la carta que jugó.") + '</span></span></button>' +
+      '<button class="power-toggle" data-power="linterna"' + (p.linterna && !linBlocked ? "" : " disabled") + '>' + powerArtImg("linterna") + '<span><span class="pt">Linterna espía' + (!p.linterna ? " · ya usada" : hasCurse ? " · te han maldecido ☠️" : forcedNo ? " · sin poderes esta ronda (equipo impuesto)" : (apagon && !hasFavor) ? " · bloqueada por el Apagón 🌑" : ((ev && ev.id === "espejo") && !hasFavor) ? " · bloqueada por el evento 🪞" : lunaOn ? " · 🌕 Luna llena: espiarás a DOS" : hasFavor && (apagon || (ev && ev.id === "espejo")) ? " · ✨ tu Bendición activada te deja usarla" : "") + ((p.linternaMax || 1) > 1 && p.linterna ? " · ⚖️ te quedan " + (p.linternaUses || 0) + " linternas" : "") + '</span><span class="pd">' + (lunaOn ? "Luna llena: al acabar el ritual podrás espiar a DOS jugadores, uno tras otro." : "Al acabar el ritual, elegirás a qué jugador espiar y verás en secreto la carta que jugó.") + '</span></span></button>' +
       '<button class="power-toggle" data-power="amuleto"' + (p.amuleto && !amuBlocked ? "" : " disabled") + '>' + powerArtImg("amuleto") + '<span><span class="pt">Amuleto protector' + (!p.amuleto ? " · ya usado" : hasCurse ? " · te han maldecido ☠️" : forcedNo ? " · sin poderes esta ronda (equipo impuesto)" : (apagon && !hasFavor) ? " · bloqueado por el Apagón 🌑" : ((ev && ev.id === "niebla") && !hasFavor) ? " · bloqueado por el evento 🌫️" : hasFavor && (apagon || (ev && ev.id === "niebla")) ? " · ✨ tu Bendición activada te deja usarlo" : "") + '</span><span class="pd">Si en la expulsión de esta ronda eres el más votado, te salva y no sale nadie. Solo dura esta ronda: si no hay expulsión, lo pierdes.</span></span></button>' +
       (G.settings.espejo ?
         '<button class="power-toggle" data-power="espejo"' + (p.espejo && G.round >= 2 && !espBlocked ? "" : " disabled") + '>' + powerArtImg("espejo") + '<span><span class="pt">Espejo retrovisor' + (!p.espejo ? " · ya usado" : G.round < 2 ? " · desde la ronda 2" : hasCurse ? " · te han maldecido ☠️" : forcedNo ? " · sin poderes esta ronda (equipo impuesto)" : (apagon && !hasFavor) ? " · bloqueado por el Apagón 🌑" : (apagon && hasFavor) ? " · ✨ tu Bendición activada te deja usarlo" : "") + '</span><span class="pd">Al jugar tu carta verás en secreto quién te espió y quién votó contra ti en la ronda anterior.</span></span></button>' : "");
@@ -2464,7 +2741,7 @@
       b.addEventListener("click", function(){
         var card = b.getAttribute("data-vote");
         var power = G.turnPower;
-        if (power === "linterna"){ p.linterna = false; }
+        if (power === "linterna"){ p.linternaUses = Math.max(0, (p.linternaUses || 1) - 1); p.linterna = p.linternaUses > 0; }
         if (power === "amuleto"){ p.amuleto = false; p.protegido = true; }
         if (power === "espejo"){ p.espejo = false; }
         if (card === "falsa"){ p.falsaUses = Math.max(0, (p.falsaUses || 1) - 1); if (p.falsaUses <= 0) p.falsa = false; }
@@ -2526,7 +2803,7 @@
       G.streak++;
       if (G.settings.recarga && G.streak >= 2){
         G.streak = 0; recharged = true;
-        G.players.forEach(function(p){ if (p.alive){ p.linterna = true; p.amuleto = true; } });
+        G.players.forEach(function(p){ if (p.alive){ p.linternaUses = p.linternaMax || 1; p.linterna = true; p.amuleto = true; } });
       }
     } else G.streak = 0;
     /* Resumen de la partida */
@@ -2571,6 +2848,19 @@
           ? "El ritual ha fracasado… y no hay ni una sola sombra a la vista. Alguien ha jugado la Falsa Luz."
           : "El ritual ha fracasado. " + shadows + (shadows === 1 ? " sombra" : " sombras") + " entre las cartas. El poseído ha actuado.",
       success ? 8 : isThirdSabotage ? 21 : (falsas > 0 && shadows === 0) ? 11 : (shadows === 1 ? 9 : 10));
+    /* Repetición final: se guarda quién jugó cada carta (incluida la
+       Falsa Luz), qué poder activó cada uno y las acciones especiales
+       de la ronda. Solo se muestra al terminar la partida. */
+    G.curHistory = { round: G.round, ritual: rName,
+      event: G.event ? G.event.name : null, success: success, annulled: false,
+      cards: raw.map(function(v){ return { player: playerLabel(v.player), card: v.card, power: v.power || null }; }),
+      specials: (G.pendingSpecialHistory || []).slice(),
+      votes: [], blanks: [], blankWeight: 0, expelled: null, outcome: "" };
+    G.history.push(G.curHistory);
+    G.pendingSpecialHistory = [];
+    /* Hueco de narrador 30: la Falsa Luz aparece en el tablero. Si el
+       archivo aún no existe, este momento queda en silencio. */
+    if (falsas > 0) narrate("Mirad el tablero: entre las cartas ha aparecido la Falsa Luz. Alguien ha saboteado el ritual sin mostrar una sombra…", 30);
     sfxPlay(success ? "success" : (falsas > 0 && shadows === 0 ? "ghost" : "fail"));
     if (success){
       $("mr-text").innerHTML = "Todas las cartas han sido de Luz. La casa brilla… pero el poseído sigue entre vosotros, esperando su momento." +
@@ -2743,6 +3033,7 @@
     G.passIdx = 0;
     G.voteTally = {};
     G.blankVotes = 0;
+    G.curBlankVoters = [];
     G.voteVoters = G.passList.length;
     G.voteWeightTotal = G.passList.reduce(function(acc, p){ return acc + voteWeight(p); }, 0);
     nextVotePass();
@@ -2778,6 +3069,7 @@
            (1 si está vivo, 0,5 si es un fantasma). */
         var cur = G.passList[G.passIdx];
         G.blankVotes = (G.blankVotes || 0) + voteWeight(cur);
+        if (cur) (G.curBlankVoters = G.curBlankVoters || []).push(playerLabel(cur));
         if (navigator.vibrate) navigator.vibrate([80,40,80]);
         sfxPlay("bell");
         G.passIdx++;
@@ -2799,9 +3091,7 @@
       pauseWas.vote = !!voteTimerId;
       if (timerId) stopTimer();
       if (voteTimerId) stopVoteTimer();
-      if (useTimerId){ /* la ventana de cartas guardadas también se congela: se rearme al reanudar */
-        clearTimeout(useTimerId); useTimerId = null; pauseWas.use = true;
-      }
+      passAutoFreeze(); /* la cuenta atrás de 1 minuto también se congela */
       $("pause-text").textContent = "La partida está en pausa y los temporizadores, congelados. Nadie puede actuar hasta que reanudéis.";
       $("btn-resume-game").style.display = "";
       $("pause-overlay").style.display = "flex";
@@ -2809,7 +3099,7 @@
       $("pause-overlay").style.display = "none";
       if (pauseWas.discuss) startDiscussTimer();
       if (pauseWas.vote) startVoteTimer(true);
-      if (pauseWas.use && G.usePending) armUseTimer();
+      passAutoResume(); /* la cuenta atrás sigue con lo que quedaba */
       pauseWas = { discuss: false, vote: false, use: false };
     }
   }
@@ -2868,6 +3158,7 @@
     bb.addEventListener("click", function(){
       stopVoteTimer();
       G.blankVotes = (G.blankVotes || 0) + voteWeight(p);
+      (G.curBlankVoters = G.curBlankVoters || []).push(playerLabel(p));
       sfxPlay("vote");
       if (navigator.vibrate) navigator.vibrate(30);
       G.passIdx++; nextVotePass();
@@ -2903,6 +3194,13 @@
       $("exp-title").textContent = "¡Mayoría de votos en blanco!";
       $("exp-title").className = "result-title ok";
       $("exp-text").innerHTML = "Los votos en blanco han sido mayoría (<strong style='color:var(--ink)'>" + fmtW(blankNow) + " de " + fmtW(votersNow) + " en peso de voto</strong>: los vivos pesan 1 y los fantasmas 0,5): <strong style='color:var(--ink)'>nadie es expulsado y la ronda " + G.round + " se repite</strong>. El intento anulado no cuenta como ritual logrado ni saboteado (y sus votos no cuentan para aciertos ni puntos): volveréis a jugar el mismo ritual con el mismo evento (o la misma paz), el mismo equipo si lo había y las mismas cartas especiales en las bandejas, y los poderes y la Falsa Luz gastados en el intento se restauran.";
+      if (G.curHistory){
+        G.curHistory.annulled = true;
+        G.curHistory.votes = (G.curVotes || []).map(function(v){ return { voter: nameToLabel(v.voter), target: nameToLabel(v.target) }; });
+        G.curHistory.blanks = (G.curBlankVoters || []).slice();
+        G.curHistory.blankWeight = blankNow;
+        G.curHistory.outcome = "Mayoría de votos en blanco: nadie fue expulsado y la ronda se repitió (intento anulado).";
+      }
       G.expNext = "repeat";
       $("btn-exp-next").textContent = "🔁 Repetir la ronda " + G.round + " →";
       sfxPlay("bell");
@@ -2938,6 +3236,16 @@
           ? expelled.name + " expulsado/a (era " + (expelled.role === "poseido" ? "el poseído" : "cazador/a inocente") + ")" + (becameGhost ? " y ahora es un fantasma: seguirá discutiendo y votando con peso 0,5." : ".")
           : "sin expulsión, todos los votos en blanco."));
     G.players.forEach(function(p){ p.protegido = false; });
+    if (G.curHistory){
+      G.curHistory.votes = (G.curVotes || []).map(function(v){ return { voter: nameToLabel(v.voter), target: nameToLabel(v.target) }; });
+      G.curHistory.blanks = (G.curBlankVoters || []).slice();
+      G.curHistory.blankWeight = G.blankVotes || 0;
+      G.curHistory.expelled = (expelled && !savedByAmulet) ? playerLabel(expelled) : null;
+      G.curHistory.outcome = tie ? "Empate: nadie salió de la casa."
+        : savedByAmulet ? playerLabel(expelled) + " era el más votado, pero su Amuleto le salvó: nadie salió."
+        : expelled ? playerLabel(expelled) + " fue expulsado/a (era " + (expelled.role === "poseido" ? "el poseído" : "cazador/a inocente") + ")" + (becameGhost ? " y se quedó como fantasma." : ".")
+        : "Sin expulsión: todos los votos fueron en blanco.";
+    }
     paintScoreboards();
     var blankVotes = G.blankVotes || 0;
     $("exp-tally").innerHTML = (entries.map(function(e, i){
@@ -3023,6 +3331,44 @@
      que acumula la liga): aciertos con porcentaje, puntos de cazador,
      puntos de poseído con sus sabotajes y el más sospechoso. */
   function pctOf(p){ return (p.stats.cast || 0) > 0 ? Math.round(p.stats.correct / p.stats.cast * 100) : 0; }
+  /* Repetición final visual «Así fue la partida»: ronda a ronda, quién
+     jugó cada carta (incluida la Falsa Luz, con su imagen), qué poder
+     activó cada uno, las acciones especiales intentadas, el voto de
+     cada jugador (también los blancos, con nombre) y quién fue
+     expulsado. Se suma al resumen de texto existente. */
+  function replayHTML(history){
+    if (!history || !history.length) return "";
+    var cardName = { luz:"Luz", sombra:"Sombra", falsa:"Falsa Luz" };
+    var powerName = { linterna:"🔦 Linterna espía", amuleto:"🧿 Amuleto", espejo:"🪞 Espejo retrovisor" };
+    var html = '<h3 style="margin-top:18px">🎬 Así fue la partida · repetición ronda a ronda</h3>';
+    history.forEach(function(e, idx){
+      html += '<div class="replay-round"><h4>Ronda ' + e.round + ' · ' + escapeHtml(e.ritual || "") +
+        (e.event ? ' · 🃏 ' + escapeHtml(e.event) : "") +
+        (e.annulled ? ' · 🤍 intento anulado' : e.success ? ' · 🕯️ ritual logrado' : ' · 🌑 ritual saboteado') + '</h4>';
+      html += '<div class="replay-cards">' + (e.cards || []).map(function(c, i){
+        return '<div class="replay-card">' + miniCardHTML(c.card, i) +
+          '<div class="rc-name">' + escapeHtml(c.player) + '<br>' + escapeHtml(cardName[c.card] || c.card) + '</div>' +
+          (c.power ? '<div class="rc-power">' + escapeHtml(powerName[c.power] || c.power) + '</div>' : "") + '</div>';
+      }).join("") + '</div>';
+      if (e.specials && e.specials.length){
+        html += '<p class="replay-line">✨ <strong>Cartas especiales:</strong> ' + e.specials.map(function(a){
+          return escapeHtml(a.player) + " usó " + escapeHtml(specialName(a.kind)) +
+            (a.target ? " contra " + escapeHtml(a.target) : "");
+        }).join(" · ") + '</p>';
+      }
+      if ((e.votes && e.votes.length) || (e.blanks && e.blanks.length)){
+        var voteParts = (e.votes || []).map(function(v){
+          return escapeHtml(v.voter) + " → " + escapeHtml(v.target);
+        });
+        (e.blanks || []).forEach(function(b){ voteParts.push(escapeHtml(b) + " → 🤍 en blanco"); });
+        html += '<p class="replay-line">🗳️ <strong>Votos:</strong> ' + voteParts.join(" · ") + '</p>';
+      }
+      if (e.outcome) html += '<p class="replay-line">🚪 <strong>Expulsión:</strong> ' + escapeHtml(e.outcome) + '</p>';
+      html += '</div>';
+    });
+    return html;
+  }
+  window.REPLAY_HTML = replayHTML;
   function gameStatsRows(players){
     var bestAcc = null;
     players.forEach(function(p){ if (p.stats.correct > 0 && (!bestAcc || p.stats.correct > bestAcc.stats.correct || (p.stats.correct === bestAcc.stats.correct && pctOf(p) > pctOf(bestAcc)))) bestAcc = p; });
@@ -3082,7 +3428,8 @@
     /* Resumen final ronda a ronda (mejora opcional) */
     var sumBox = $("over-summary");
     if (G.settings.resumen && G.log.length){
-      sumBox.innerHTML = '<h3 style="margin-top:18px">📜 Así fue la partida</h3><ol class="summary-list">' +
+      sumBox.innerHTML = replayHTML(G.history) +
+        '<h3 style="margin-top:18px">📜 Resumen ronda a ronda</h3><ol class="summary-list">' +
         G.log.map(function(l){ return "<li>" + escapeHtml(l) + "</li>"; }).join("") + "</ol>";
     } else sumBox.innerHTML = "";
     /* Liga familiar: se suman los puntos de esta partida una sola vez
@@ -3140,7 +3487,10 @@
   });
 
   /* ---------- Narrador de terror (audios grabados de ElevenLabs) ----------
-     Los audios del narrador viven en assets/musica.mp3 … 29.mp3 y
+     Los audios del narrador viven en assets/musica.mp3 … 31.mp3 y
+     (30 = Falsa Luz en el tablero; 31 = aviso antes del avance
+     automático: huecos preparados para grabar con ElevenLabs; si el
+     archivo aún no existe, ese momento queda en silencio)
      suenan SOLO en la tablet (modo pasar la tablet y anfitrión del modo con
      móviles), nunca en los móviles de los jugadores: este código solo lo
      invocan las pantallas públicas de la tablet. Cada momento pasa su
@@ -3242,7 +3592,7 @@
   }
   function narrate(text, audioId){
     if (!Narrator.on || !text) return;
-    var n = (typeof audioId === "number" && audioId >= 1 && audioId <= 29) ? audioId : narratorInfer(text);
+    var n = (typeof audioId === "number" && audioId >= 1 && audioId <= 31) ? audioId : narratorInfer(text);
     if (!n) return; /* sin MP3 para este momento: silencio, nunca voz robótica */
     /* Anti-duplicados: el mismo audio sonando o ya en cola no se repite */
     if (n === narratorPlayingId || narratorQueue.indexOf(n) !== -1) return;
@@ -3600,6 +3950,7 @@
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]; }); }
   function shuffle(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
   function showScreen(id){
+    if (window.PASS_AUTO_STOP) window.PASS_AUTO_STOP(); /* la barra de 1 minuto es solo del modo tablet */
     /* En una partida portable en el móvil ANFITRIÓN conviven dos
        pantallas (el tablero «screen-host» y la privada «screen-client»):
        no se cambia de pantalla, se respeta la pestaña elegida por el
@@ -3936,12 +4287,14 @@
   function hDefaultSettings(){
     return { eventos:true, espejo:true, recarga:true, vidente:true,
              intensidad:true, stats:true, resumen:true, discuss:60, vote:20,
-             equipos:false, susto:false, fantasma:true, especiales:true, noches:1 };
+             equipos:false, susto:false, fantasma:true, especiales:true, noches:1, equilibrio3:false };
   }
   function hFmtW(w){ try { return window.FMT_W ? window.FMT_W(w) : String(w); } catch(e){ return String(w); } }
   function hVoteWeight(p){ return (p && p.ghost) ? 0.5 : 1; }
-  function hEffDiscuss(){ var s = H.settings.discuss; if (H.event && H.event.id === "viento") s = Math.max(10, Math.round(s / 2)); return s; }
-  function hEffVote(){ var s = H.settings.vote; if (H.event && H.event.id === "campana") s = Math.max(5, Math.round(s / 2)); return s; }
+  /* Tope de ritmo: ninguna pantalla espera más de 1 minuto; discusión
+     y voto conservan su tiempo solo si es menor de 60 s. */
+  function hEffDiscuss(){ var s = H.settings.discuss; if (H.event && H.event.id === "viento") s = Math.max(10, Math.round(s / 2)); return Math.min(60, s); }
+  function hEffVote(){ var s = H.settings.vote; if (H.event && H.event.id === "campana") s = Math.max(5, Math.round(s / 2)); return Math.min(60, s); }
   function hFmtSecs(s){ return Math.floor(s / 60) + ":" + ((s % 60) < 10 ? "0" : "") + (s % 60); }
 
   var PREFIX = "qelp-v1-";
@@ -4016,13 +4369,13 @@
       b.disabled = hConnected().length < 3;
     }
     if (H.phase === "spy"){
-      /* El botón de la tablet refleja el bloqueo de la linterna: solo
-         el número de pistas que faltan, sin nombres. Cuando todas
-         están confirmadas, hostCheckPending ya habrá avanzado solo. */
+      /* El anfitrión puede avanzar aunque queden pistas por confirmar
+         (se dan por vistas); el botón dice cuántas faltan, sin nombres.
+         Cuando todas están confirmadas, hostCheckPending avanza solo. */
       var bs = $("mp-btn");
       var nSpy = Object.keys(H.pending).length;
-      bs.disabled = nSpy > 0;
-      bs.textContent = nSpy > 0 ? "🔦 Pistas pendientes: " + nSpy + " por confirmar" : "Continuar →";
+      bs.disabled = false;
+      bs.textContent = nSpy > 0 ? "▶ Avanzar · pistas por confirmar: " + nSpy : "Continuar →";
     }
     hBroadcastHostControl();
     hBroadcastBoard(); /* portable: el progreso actualizado llega a los móviles */
@@ -4043,28 +4396,40 @@
     return function(){
       return H.players.map(function(p){
         var st = fn(p);
-        return '<div class="mp-row' + (p.connected ? "" : " off") + (p.ghost ? " ghost" : "") + '"><span>' + esc(hPlayerLabel(p)) + (H.hostId === p.id ? " 👑" : "") + (p.alive ? "" : " 👻") + '</span><span class="st">' + (p.connected ? st : "📴 Sin conexión") + '</span></div>';
+        /* Quién falta por actuar: quien ya actuó lleva ✓ y quien falta
+           va atenuado con 🕐. Solo se marca SI actuó, nunca QUÉ eligió.
+           (En la fase de pistas de linterna no se usa esta lista por
+           nombres: se muestra solo el número, para no delatar a quien
+           encendió su linterna.) */
+        var missing = !!p.connected && /esperando|decidiendo|eligiendo|votando|mirando|proponiendo|aún|falta/i.test(st) &&
+          !/ya |listo|enviada|confirmad|ha votado|aprobado|rechazado|recibida|en la sala/i.test(st);
+        var icon = !p.connected ? "" : missing ? '<span class="todo">🕐 falta · </span>'
+          : (/sin carta|no participa|fuera|expulsad|fantasma|no vota|en la sala/i.test(st) ? "" : '<span class="done">✓ </span>');
+        return '<div class="mp-row' + (p.connected ? "" : " off") + (p.ghost ? " ghost" : "") + (missing ? " missing" : "") + '"><span>' + esc(hPlayerLabel(p)) + (H.hostId === p.id ? " 👑" : "") + (p.alive ? "" : " 👻") + '</span><span class="st">' + icon + (p.connected ? st : "📴 Sin conexión") + '</span></div>';
       }).join("");
     };
   }
 
   /* ================================================================
-     ANFITRIÓN MÓVIL Y AVANCE AUTOMÁTICO (2 minutos)
+     ANFITRIÓN MÓVIL Y AVANCE AUTOMÁTICO (1 minuto por pantalla)
      El primer jugador que se une a la sala es el «anfitrión móvil» 👑:
-     en su teléfono aparece el botón «▶ Seguir» siempre que la tablet
-     esté esperando confirmaciones o mostrando un botón de continuar.
-     Pulsarlo equivale a pulsar ese botón en la tablet, forzando la
-     fase aunque falte alguien: quien no haya confirmado cuenta con su
-     valor por defecto (carta de Luz si no eligió, voto en blanco…).
-     Además, las fases de espera SIN temporizador propio avanzan solas
-     a los 2 minutos, con cuenta atrás visible en tablet y móviles
-     durante el último minuto. Discusión y voto quedan FUERA del avance
-     automático: ya tienen sus propios temporizadores (que terminan la
-     fase solos), aunque el anfitrión móvil sí puede forzarlos con
-     «Seguir» igual que haría en la tablet.
+     en su teléfono aparece el botón «▶ Seguir» en TODA pantalla de
+     partida, y en la tablet el botón «▶ Avanzar» equivalente. Pulsarlo
+     fuerza la fase aunque falte alguien: quien no haya confirmado
+     cuenta con su valor por defecto (rol confirmado, carta especial
+     sin usar, carta de Luz sin poder, pista dada por vista, equipo
+     aprobado o voto en blanco). Y ninguna pantalla espera más de
+     60 segundos: la cuenta atrás discreta «Siguiente pantalla en
+     0:xx» se ve en la tablet y en todos los móviles desde el primer
+     segundo, y al cumplirse el minuto la fase avanza sola con esos
+     mismos valores por defecto. Discusión y votación conservan su
+     temporizador propio recortado a 60 s como máximo (hEffDiscuss/
+     hEffVote): la cuenta atrás lo refleja y ese temporizador cierra
+     la fase. «⏸ Pausar» congela también esta cuenta atrás. Solo la
+     sala de espera y la pantalla final no avanzan solas.
      ================================================================ */
-  var WAIT_AUTO_SECS = 120;
-  var WAIT_AUTO_PHASES = { roles:true, round:true, usecards:true, teamPropose:true, teamVote:true, mission:true, result:true, spy:true, expulsion:true };
+  var WAIT_AUTO_SECS = 60;
+  var WAIT_AUTO_PHASES = { roles:true, round:true, usecards:true, teamPropose:true, teamVote:true, mission:true, result:true, spy:true, expulsion:true, discuss:true, vote:true };
   var WAIT_FORCE_PHASES = { roles:true, round:true, usecards:true, teamPropose:true, teamVote:true, mission:true, result:true, spy:true, expulsion:true, discuss:true, vote:true };
   var WAIT_LABELS = { roles:"confirmar los roles", round:"empezar el ritual", usecards:"usar sus cartas guardadas", teamPropose:"proponer el equipo", teamVote:"votar el equipo", mission:"elegir la carta del ritual", result:"continuar tras el ritual", spy:"leer las pistas de linterna", expulsion:"continuar tras la expulsión", discuss:"terminar la discusión", vote:"votar la expulsión" };
   var mpWaitTimerId = null, mpWaitLastLeft = -1;
@@ -4089,32 +4454,38 @@
   }
   function hWaitInfo(){
     if (!H || H.paused || !WAIT_FORCE_PHASES[H.phase]) return null;
-    /* BLOQUEO DE LA LINTERNA: mientras quede alguna pista de linterna
-       por confirmar (elegir objetivo, verla y pulsar «He visto la
-       pista»), la fase NO se puede forzar: ni el botón «▶ Seguir» del
-       anfitrión móvil (recibe canAdvance=false) ni el forzado desde la
-       tablet. Solo la cierra el avance automático a los 2 minutos,
-       que llama a hForceAdvance("auto") saltándose este bloqueo. */
-    if (H.phase === "spy" && Object.keys(H.pending).length > 0) return null;
-    /* BLOQUEO DE LA VENTANA DE CARTAS: mientras algún jugador con
-       cartas guardadas no haya decidido si usa una o pasa, la fase
-       tampoco se puede forzar a mano (ni «▶ Seguir» del anfitrión
-       móvil ni forzado desde la tablet). Solo la cierran sus
-       decisiones o el avance automático a los 2 minutos, igual que
-       las pistas de linterna. */
-    if (H.phase === "usecards" && Object.keys(H.pending).length > 0) return null;
+    /* Sin bloqueos: el anfitrión puede avanzar en CUALQUIER pantalla,
+       también con pistas de linterna o cartas guardadas sin confirmar
+       (esas pistas se dan por vistas y esas cartas quedan sin usar). */
     return { phase: H.phase, label: WAIT_LABELS[H.phase] || "continuar", waiting: hWaitingNames() };
   }
-  /* Cada pantalla nueva del anfitrión abre su ventana de espera de 2
-     minutos (solo en fases sin temporizador propio) y avisa a los
-     móviles de quién es el anfitrión y a quién se está esperando. */
+  /* Segundos que quedan para la siguiente pantalla en esta fase:
+     discusión y voto mandan con su temporizador propio (tope 60 s);
+     el resto, con la fecha límite de 1 minuto de la pantalla. */
+  function hWaitLeftNow(){
+    if (!H || !WAIT_AUTO_PHASES[H.phase]) return null;
+    if (H.phase === "discuss") return Math.max(0, mpTimerLeft);
+    if (H.phase === "vote") return Math.max(0, mpVoteLeft);
+    if (!H.waitDeadline) return null;
+    return Math.max(0, Math.ceil((H.waitDeadline - Date.now()) / 1000));
+  }
+  /* Cada pantalla nueva del anfitrión abre su ventana de 1 minuto
+     (discusión y voto: su tiempo efectivo, ya con tope de 60 s) y
+     avisa a los móviles de quién es el anfitrión, a quién se espera y
+     de la cuenta atrás desde el primer segundo. Sala de espera y
+     pantalla final: sin cuenta atrás, no avanzan solas. */
   function hAfterHostShow(){
     if (!H) return;
-    H.waitDeadline = WAIT_AUTO_PHASES[H.phase] ? Date.now() + WAIT_AUTO_SECS * 1000 : 0;
-    mpWaitLastLeft = -1;
-    hPaintWait(null);
+    var secs = !WAIT_AUTO_PHASES[H.phase] ? 0
+      : H.phase === "discuss" ? hEffDiscuss()
+      : H.phase === "vote" ? hEffVote()
+      : WAIT_AUTO_SECS;
+    H.waitDeadline = secs ? Date.now() + secs * 1000 : 0;
+    mpWaitLastLeft = secs || -1;
+    hPaintWait(secs ? secs : null, true); /* el tablero portable lo difunde hostShow justo después */
     hStartWaitLoop();
     hBroadcastHostControl();
+    hBroadcastWaitTick(secs ? secs : null);
   }
   function hBroadcastHostControl(){
     if (!H) return;
@@ -4125,6 +4496,7 @@
       send(p.conn, { type:"hostControl", isHost: !!(eff && p.id === eff.id),
                      hostName: eff ? hPlayerLabel(eff) : "",
                      canAdvance: !!info, phase: info ? info.phase : "",
+                     gamePhase: H.phase,
                      phaseLabel: info ? info.label : "", waiting: info ? info.waiting : [] });
     });
   }
@@ -4169,49 +4541,56 @@
     var w = hWaitingNames();
     H.players.forEach(function(p){ if (p.conn) send(p.conn, { type:"waitTick", left: left, waiting: w }); });
   }
-  function hPaintWait(left){
+  function hPaintWait(left, skipBoard){
     var el = $("mp-wait");
     if (!el) return;
     if (left === null || left === undefined){ el.style.display = "none"; el.innerHTML = ""; return; }
     var eff = hEffHost();
     el.style.display = "block";
-    el.innerHTML = "⏳ <strong>Avance automático en " + hFmtSecs(left) + "</strong>: si nadie confirma, la partida seguirá sola y quien falte contará con su valor por defecto (carta de Luz, voto en blanco…)." +
-      (eff ? " El anfitrión móvil, <strong>" + esc(hPlayerLabel(eff)) + "</strong> 👑, puede pulsar «▶ Seguir» en su móvil para avanzar ya, sin tocar esta tablet." : "");
-    hBroadcastBoard(); /* portable: la cuenta atrás de la espera también se ve en los tableros */
+    el.innerHTML = "⏳ <strong>Siguiente pantalla en " + hFmtSecs(left) + "</strong>: si nadie confirma, la partida seguirá sola y quien falte contará con su valor por defecto (carta de Luz, voto en blanco, equipo aprobado…)." +
+      (eff ? " El anfitrión, <strong>" + esc(hPlayerLabel(eff)) + "</strong> 👑, puede pulsar «▶ Seguir» en su móvil (o «▶ Avanzar» aquí) para pasar ya, y «⏸ Pausar» congela esta cuenta atrás." : "");
+    if (!skipBoard) hBroadcastBoard(); /* portable: la cuenta atrás también se ve en los tableros */
   }
   function hStartWaitLoop(){ if (!mpWaitTimerId) mpWaitTimerId = setInterval(hWaitTick, 1000); }
   function hStopWaitLoop(){ if (mpWaitTimerId){ clearInterval(mpWaitTimerId); mpWaitTimerId = null; } mpWaitLastLeft = -1; }
   function hWaitTick(){
     if (!H){ hStopWaitLoop(); return; }
-    if (H.paused) return; /* en pausa, el avance automático también se congela */
-    if (!WAIT_AUTO_PHASES[H.phase] || !H.waitDeadline){
+    if (H.paused) return; /* en pausa, la cuenta atrás también se congela */
+    var left = hWaitLeftNow();
+    if (left === null){
       if (mpWaitLastLeft !== -1){ mpWaitLastLeft = -1; hPaintWait(null); hBroadcastWaitTick(null); }
       return;
     }
-    var left = Math.ceil((H.waitDeadline - Date.now()) / 1000);
-    if (left <= 0){
+    /* Discusión y voto los cierra su temporizador propio (tope 60 s);
+       aquí solo se refleja su cuenta atrás en tablet y móviles. El
+       resto de pantallas avanza solo al cumplirse el minuto. */
+    if (H.phase !== "discuss" && H.phase !== "vote" && left <= 0){
       H.waitDeadline = 0; mpWaitLastLeft = -1;
       hPaintWait(null); hBroadcastWaitTick(null);
       hForceAdvance("auto");
       return;
     }
-    if (left <= 60){ mpWaitLastLeft = left; hPaintWait(left); hBroadcastWaitTick(left); }
-    else if (mpWaitLastLeft !== -1){ mpWaitLastLeft = -1; hPaintWait(null); hBroadcastWaitTick(null); }
-  }
-  /* Avanzar la fase a la fuerza, igual que pulsando el botón principal
-     de la tablet. Los jugadores pendientes reciben su valor por defecto:
-     en el ritual, carta de Luz sin poder; en la votación, voto en
-     blanco; en el voto de equipo cuentan solo los votos ya emitidos;
-     si el líder no propone, el liderazgo pasa al siguiente. */
-  function hForceAdvance(source){
-    if (!H || H._forcing || H.paused) return;
-    if (!hWaitInfo()){
-      /* Sin permiso de forzado… salvo el avance AUTOMÁTICO al
-         cumplirse los 2 minutos: es la única vía que puede cerrar
-         una fase de linterna con pistas sin confirmar o una fase de
-         trueque sin decisión. */
-      if (!(source === "auto" && (H.phase === "spy" || H.phase === "usecards") && WAIT_AUTO_PHASES[H.phase])) return;
+    mpWaitLastLeft = left;
+    /* Hueco de narrador 31 (aviso antes del avance automático): una
+       vez por fase, cuando quedan 15 segundos. Solo suena en la
+       tablet/móvil anfitrión; si assets/narrador/31.mp3 aún no
+       existe, queda en silencio, sin voz sintética. */
+    var warnKey = H.phase + ":" + (H.waitDeadline || mpVoteLeft || mpTimerLeft || 0) + ":" + H.round;
+    if (left <= 15 && left > 0 && H._warn31Key !== warnKey){
+      H._warn31Key = warnKey;
+      narr("Quedan pocos segundos: la pantalla avanzará sola.", 31);
     }
+    hPaintWait(left, H.phase === "discuss" || H.phase === "vote");
+    hBroadcastWaitTick(left);
+  }
+  /* Avanzar la fase, igual que pulsando el botón principal de la
+     tablet: lo puede hacer el anfitrión en cualquier pantalla
+     («▶ Avanzar»/«▶ Seguir») y ocurre solo al cumplirse el minuto.
+     Los pendientes reciben su valor por defecto: rol confirmado,
+     carta especial sin usar, carta de Luz sin poder, pista dada por
+     vista, equipo propuesto/aprobado por defecto y voto en blanco. */
+  function hForceAdvance(source){
+    if (!H || H._forcing || H.paused || !WAIT_FORCE_PHASES[H.phase]) return;
     H._forcing = true;
     try {
       switch (H.phase){
@@ -4223,19 +4602,29 @@
           hostBeginMissionEntry();
           break;
         case "usecards":
-          /* Sin decisión en 2 minutos (avance automático; el forzado
-             manual está bloqueado en esta fase): quien no haya
-             decidido cuenta como que pasa, y se resuelven solo las
-             acciones ya elegidas. */
+          /* Quien no haya decidido cuenta como que pasa (carta sin
+             usar) y se resuelven solo las acciones ya elegidas. */
           H.pending = {};
           hostResolveUseActions();
           break;
-        case "teamPropose":
+        case "teamPropose": {
+          /* Equipo por defecto: el líder y los siguientes vivos en
+             orden, hasta completar el tamaño; luego se vota. */
+          var leaderD = hTeamLeader(), aliveD = hAlive(), sizeD = hTeamSize(), membersD = [];
+          if (leaderD) membersD.push(leaderD);
+          for (var ti = 0; ti < aliveD.length && membersD.length < sizeD; ti++){
+            var candD = aliveD[(aliveD.indexOf(leaderD) + 1 + ti) % aliveD.length];
+            if (membersD.indexOf(candD) === -1) membersD.push(candD);
+          }
+          H.teamMembers = membersD;
           H.pending = {};
-          H.teamLeaderPos++;
-          hostTeamPropose();
+          hostTeamVote();
           break;
+        }
         case "teamVote":
+          /* Quien no haya votado el equipo cuenta como que lo aprueba. */
+          if (!H.teamVotes) H.teamVotes = { approve: 0, reject: 0 };
+          H.teamVotes.approve += Object.keys(H.pending).length;
           H.pending = {};
           hostResolveTeamVote();
           break;
@@ -4269,6 +4658,7 @@
           Object.keys(H.pending).forEach(function(id){
             var pl2 = null; H.players.forEach(function(x){ if (x.id === id) pl2 = x; });
             H.blankVotes = (H.blankVotes || 0) + hVoteWeight(pl2);
+            if (pl2) (H.curBlankVoters = H.curBlankVoters || []).push(hPlayerLabel(pl2));
           });
           H.pending = {};
           stopMpVoteTimer();
@@ -4283,7 +4673,7 @@
      El botón ⏸ Pausa de esta tablet (o el del móvil del anfitrión)
      congela TODOS los temporizadores conservando el tiempo restante:
      discusión y voto (intervalos detenidos con sus segundos), la
-     espera con avance automático de 2 minutos (se guarda lo que
+     espera con avance automático de 1 minuto (se guarda lo que
      faltaba para la fecha límite) y, por tanto, también las fases de
      pistas y equipos, que solo avanzan por esa espera o por
      confirmaciones (hostCheckPending queda bloqueado en pausa).
@@ -4328,6 +4718,7 @@
       if (WAIT_AUTO_PHASES[H.phase] && H.waitRemaining){ H.waitDeadline = Date.now() + H.waitRemaining; H.waitRemaining = 0; }
       H._pauseWasDiscuss = false; H._pauseWasVote = false;
       hostCheckPending(); /* por si una confirmación llegó durante la pausa */
+      hWaitTick(); /* la cuenta atrás se repinta al instante al reanudar */
     }
     H.players.forEach(function(p){ if (p.conn) send(p.conn, { type:"paused", paused: on }); });
     var pb = $("mp-btn-pause");
@@ -4338,6 +4729,15 @@
   window.MP_PAUSED = function(){ return !!(H && H.paused); };
   window.MP_TOGGLE_PAUSE = function(){ if (H) hostSetPaused(!H.paused); };
   window.MP_RESUME = function(){ if (H && H.paused) hostSetPaused(false); };
+  $("mp-btn-help").addEventListener("click", function(){
+    if (window.SHOW_HELP) window.SHOW_HELP(H && H.phase ? H.phase : "lobby");
+  });
+  $("cl-btn-help").addEventListener("click", function(){
+    if (window.SHOW_HELP) window.SHOW_HELP((C.hostCtrl && C.hostCtrl.gamePhase) || "lobby");
+  });
+  $("cl-board-help").addEventListener("click", function(){
+    if (window.SHOW_HELP) window.SHOW_HELP((C.hostCtrl && C.hostCtrl.gamePhase) || "lobby");
+  });
   $("mp-btn-pause").addEventListener("click", function(){ if (H) hostSetPaused(!H.paused); });
   /* El botón de reanudar de la capa de pausa también sirve en el móvil
      del anfitrión: le pide a la tablet que reanude. */
@@ -4346,6 +4746,190 @@
       clSend({ type:"resumeGame" });
     }
   });
+
+  /* ================================================================
+     REANUDAR PARTIDA (solo el aparato anfitrión)
+     Al empezar cada ronda, el anfitrión guarda una copia del estado
+     en SU navegador (localStorage): código de sala, ronda, marcador,
+     roles, poderes gastados, cartas especiales guardadas, evento,
+     liga e historial. Si la tablet/móvil anfitrión se recarga o se
+     cierra a mitad de partida, al abrir el juego se ofrece
+     «Reanudar partida» con el MISMO código y la MISMA ronda: se
+     restaura al inicio de esa ronda (lo jugado dentro de la ronda
+     interrumpida se repite) y cada jugador vuelve a entrar con su
+     nombre recuperando su silla, su rol y sus cartas. La copia se
+     borra al terminar la partida o al cerrar la sala en juego.
+     ================================================================ */
+  var RESUME_KEY = "qelp-resume-v1";
+  function hSaveResume(){
+    if (!H || !H.code || !H.players || H.players.length < 3) return;
+    if (H.phase === "lobby" || H.phase === "creating" || H.phase === "over" || H.phase === "error") return;
+    try {
+      var data = {
+        v: 1, savedAt: Date.now(), code: H.code, portable: !!H.portable,
+        round: H.round, won: H.won, sabotaged: H.sabotaged, streak: H.streak,
+        settings: H.settings, hostId: H.hostId, nextId: H.nextId,
+        ghostsEnabled: !!H.ghostsEnabled, startCount: H.startCount,
+        teamLeaderPos: H.teamLeaderPos || 0,
+        eventId: H.event ? H.event.id : null,
+        eventDeckIds: (H.eventDeck || []).map(function(e){ return e.id; }),
+        specialPlan: H.specialPlan, specialDealt: H.specialDealt,
+        roundStartSpecial: H.roundStartSpecial,
+        seerId: (H.seerKnows && H.seerKnows.seer) ? H.seerKnows.seer.id : null,
+        seerKnown: H.seerKnows ? H.seerKnows.known : null,
+        league: H.league || {}, nights: H.nights,
+        log: H.log || [], history: H.history || [],
+        prevSpied: H.prevSpied || {}, prevVotes: H.prevVotes || [],
+        players: H.players.map(function(p){
+          return { id: p.id, name: p.name, avatar: p.avatar, role: p.role,
+            alive: !!p.alive, ghost: !!p.ghost, linterna: !!p.linterna,
+            linternaUses: p.linternaUses, linternaMax: p.linternaMax,
+            amuleto: !!p.amuleto, falsa: !!p.falsa, falsaUses: p.falsaUses,
+            espejo: !!p.espejo, vidente: !!p.vidente,
+            stored: (p.stored || []).slice(), reflejo: !!p.reflejo,
+            leaguePts: (typeof p.leaguePts === "number" ? p.leaguePts : null),
+            stats: p.stats || { correct: 0, received: 0, cast: 0, possPts: 0, sab: 0 } };
+        })
+      };
+      localStorage.setItem(RESUME_KEY, JSON.stringify(data));
+    } catch(e){}
+  }
+  function hLoadResume(){
+    try {
+      var raw = localStorage.getItem(RESUME_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || d.v !== 1 || !d.code || !d.players || d.players.length < 3) return null;
+      return d;
+    } catch(e){ return null; }
+  }
+  function hClearResume(){
+    try { localStorage.removeItem(RESUME_KEY); } catch(e){}
+    paintResumeBox();
+  }
+  function paintResumeBox(){
+    var box = $("resume-box");
+    if (!box) return;
+    var d = (!H || H.phase === "error") ? hLoadResume() : null;
+    if (!d){ box.style.display = "none"; box.innerHTML = ""; return; }
+    box.style.display = "block";
+    box.innerHTML = '<div class="wait-line" style="text-align:center">' +
+      '<strong>↩️ Hay una partida guardada en este aparato</strong><br>' +
+      'Sala <strong>' + esc(d.code.split("").join(" ")) + '</strong> · Ronda ' + d.round +
+      ' · ' + d.players.length + ' jugadores' + (d.portable ? ' · portable' : '') +
+      '<br><span style="font-size:.9rem">Se reanuda al inicio de la ronda ' + d.round +
+      ' con el mismo código: cada jugador entra con su nombre y recupera su silla.</span></div>' +
+      '<div class="btnrow"><button class="btn green" id="btn-resume-room">↩️ Reanudar partida</button>' +
+      '<button class="btn ghost-btn" id="btn-resume-discard">Descartar la copia</button></div>';
+    $("btn-resume-room").addEventListener("click", function(){ hostResumeRoom(d); });
+    $("btn-resume-discard").addEventListener("click", function(){ hClearResume(); });
+  }
+  function paintResumeLobby(){
+    if (!H) return;
+    var rows = H.players.map(function(p){
+      return '<div class="mp-row' + (p.connected ? "" : " missing") + '"><span>' + esc(hPlayerLabel(p)) +
+        (H.hostId === p.id ? " 👑" : "") + (p.alive ? "" : " 👻") + '</span><span class="st">' +
+        (p.connected ? '<span class="done">✓ de vuelta</span>' : '<span class="todo">🕐 esperando que entre con su nombre</span>') +
+        '</span></div>';
+    }).join("");
+    hostShow({ emoji:"↩️", title:"Reanudar partida · sala " + H.code.split("").join(" "),
+      body:'<p class="lead">La partida se ha recuperado tal y como estaba <strong style="color:var(--ink)">al empezar la ronda ' + H.round + '</strong>: mismo código de sala, marcador, roles, poderes gastados y cartas especiales. Cada jugador vuelve a entrar <strong style="color:var(--ink)">escaneando el QR o escribiendo el código y su mismo nombre</strong>, y recupera su silla (su rol se le recordará en secreto en su móvil).</p>' +
+           hostQrHTML() +
+           '<p class="lead">Cuando estéis de vuelta, pulsa «Reanudar la ronda». Si alguien no vuelve, su turno contará con los valores por defecto al cumplirse el minuto, como siempre.</p>',
+      progress: function(){ return rows; },
+      btnLabel:"▶ Reanudar la ronda " + H.round + " →",
+      onMain: function(){
+        H.resumedLobby = false;
+        H._resumingRound = true;
+        hostRoundIntro();
+      },
+      btn2Label:"Descartar y cerrar la sala",
+      onSecond: function(){ hClearResume(); closeHost(); } });
+  }
+  function hostResumeRoom(d){
+    if (window.WAKE_LOCK_ON) window.WAKE_LOCK_ON();
+    if (!peerOK()){
+      var box = $("resume-box");
+      if (box) box.innerHTML = '<div class="wait-line" style="text-align:center">📵 No se ha podido cargar el sistema que conecta los móviles (¿hay internet?). La copia sigue guardada: inténtalo de nuevo en un momento.</div>';
+      return;
+    }
+    var hostPlayer = null;
+    d.players.forEach(function(p){ if (p.id === d.hostId) hostPlayer = p; });
+    if (d.portable && hostPlayer){
+      PT.hostName = hostPlayer.name;
+      PT.hostAvatar = hostPlayer.avatar;
+      PT.on = true; PT.hostDevice = true; PT.tab = "board"; PT.mineAlert = false; PT.lastHadActions = false;
+    }
+    var evById = {};
+    EVENTS.forEach(function(e){ evById[e.id] = e; });
+    evById.paz = H_PAZ_EVENT;
+    H = { code: d.code, players: [], phase:"creating", round: d.round || 1,
+          won: d.won || 0, sabotaged: d.sabotaged || 0, streak: d.streak || 0,
+          missionVotes: [], spyQueue: [], voteTally: {}, pending: {},
+          nextId: d.nextId || (d.players.length + 1), peer: null,
+          onMain: null, onSecond: null, renderProgress: null, afterSpy: "round", mrNext: "round",
+          endReason: null, blankVotes: 0, heartbeat: null, finalVotePending: false,
+          settings: Object.assign(hDefaultSettings(), d.settings || {}),
+          event: d.eventId ? (evById[d.eventId] || null) : null,
+          eventDeck: (d.eventDeckIds || []).map(function(id){ return evById[id]; }).filter(Boolean),
+          seerKnows: null, log: d.log || [], history: d.history || [],
+          curHistory: null, pendingSpecialHistory: [], curBlankVoters: [],
+          league: d.league || {}, leagueAwarded: false,
+          curseId: null, blessingActiveId: null,
+          specialPlan: d.specialPlan || null, specialDealt: d.specialDealt || {},
+          roundStartSpecial: d.roundStartSpecial || null,
+          reflejoShieldId: null, pendingNotices: {}, useActions: [], useDone: null,
+          voteVoters: 0, voteWeightTotal: 0, attemptSnapshot: null, expRepeat: false,
+          ghostsEnabled: !!d.ghostsEnabled, startCount: d.startCount || d.players.length,
+          roundSabotaged: false, roundCards: null,
+          paused: false, waitRemaining: 0, nights: d.nights || null,
+          teamLeaderPos: d.teamLeaderPos || 0, teamMembers: null, teamRejects: 0, teamForced: false, teamVotes: null,
+          curSpied: {}, curVotes: [], prevSpied: d.prevSpied || {}, prevVotes: d.prevVotes || [],
+          discussTotal: 60, voteTotal: 20, hostId: d.hostId || null, waitDeadline: 0,
+          portable: !!d.portable, resumedLobby: true };
+    H.players = d.players.map(function(p){
+      return { id: p.id, name: p.name, avatar: p.avatar, conn: null, connected: false,
+        role: p.role, alive: !!p.alive, ghost: !!p.ghost, linterna: !!p.linterna,
+        linternaUses: (typeof p.linternaUses === "number" ? p.linternaUses : (p.linterna ? 1 : 0)),
+        linternaMax: p.linternaMax || 1, amuleto: !!p.amuleto, falsa: !!p.falsa,
+        falsaUses: (typeof p.falsaUses === "number" ? p.falsaUses : 1),
+        espejo: !!p.espejo, vidente: !!p.vidente, protegido: false,
+        stored: (p.stored || []).slice(), reflejo: !!p.reflejo, local: false,
+        leaguePts: p.leaguePts, stats: p.stats || { correct: 0, received: 0, cast: 0, possPts: 0, sab: 0 } };
+    });
+    if (d.seerId && d.seerKnown){
+      var seer = null;
+      H.players.forEach(function(p){ if (p.id === d.seerId) seer = p; });
+      if (seer) H.seerKnows = { seer: seer, known: d.seerKnown };
+    }
+    H.heartbeat = setInterval(function(){
+      if (!H) return;
+      H.players.forEach(function(p){ if (p.connected) send(p.conn, { type:"ping" }); });
+    }, 15000);
+    hostShow({ emoji:"↩️", title:"Recuperando la sala " + H.code.split("").join(" ") + "…",
+      body:'<p class="lead">Reabriendo la puerta de la casa con el mismo código… un segundo.</p>',
+      btnLabel:"Cancelar", onMain: closeHost });
+    var attempts = 0;
+    (function openPeer(){
+      if (!H || !H.resumedLobby) return;
+      var peer = new Peer(PREFIX + H.code);
+      H.peer = peer;
+      peer.on("open", function(){
+        if (H && H.peer === peer){ H.phase = "lobby"; paintResumeLobby(); if (H.portable) ptJoinLocalPlayer(); }
+      });
+      peer.on("connection", function(conn){ wireHostConn(conn); });
+      peer.on("error", function(err){
+        if (!H || H.peer !== peer) return;
+        /* El código debe ser EL MISMO: si el anfitrión anterior aún
+           «ocupa» el código unos segundos, se reintenta sin cambiarlo. */
+        if (err && err.type === "unavailable-id" && attempts < 6){
+          attempts++;
+          try { peer.destroy(); } catch(e){}
+          setTimeout(openPeer, 2000);
+        }
+      });
+    })();
+  }
 
   /* ---------- Crear la sala ---------- */
   $("btn-host-create").addEventListener("click", function(){ hostCreateRoom(false); });
@@ -4375,6 +4959,7 @@
           paused: false, waitRemaining: 0, nights: null,
           teamLeaderPos: 0, teamMembers: null, teamRejects: 0, teamForced: false, teamVotes: null,
           curSpied: {}, curVotes: [], prevSpied: {}, prevVotes: [],
+          history: [], curHistory: null, pendingSpecialHistory: [], curBlankVoters: [],
           discussTotal: 60, voteTotal: 20, hostId: null, waitDeadline: 0, portable: !!portable };
     /* Latido: un «ping» cada 15 s a cada móvil mantiene despierta la
        conexión WebRTC y detecta antes los cortes. */
@@ -4447,18 +5032,18 @@
       '<div class="opt"><span><span class="opt-t">🌙 Modo de juego</span><span class="opt-d">«Tres noches»: 3 partidas seguidas en esta sala, con puntuación acumulada. Noche 1 normal (con su ronda de Paz); Noche 2 sin Paz y tiempos −25%; Noche 3 sin Paz, tiempos −50% y Falsa Luz doble para el poseído. Al final se proclama al ganador de la casa.</span></span>' +
       '<select id="mp-opt-noches" aria-label="Modo de juego">' +
       [1,3].map(function(v){ return '<option value="' + v + '"' + (s.noches === v ? " selected" : "") + '>' + (v === 1 ? "Partida única" : "Tres noches") + '</option>'; }).join("") + '</select></div>' +
-      '<div class="opt"><span><span class="opt-t">⏱️ Tiempo de discusión</span><span class="opt-d">Debate antes de pasar a votar automáticamente.</span></span>' +
+      '<div class="opt"><span><span class="opt-t">⏱️ Tiempo de discusión</span><span class="opt-d">Debate antes de pasar a votar automáticamente. Tope por pantalla: 1 minuto, aunque elijas más.</span></span>' +
       '<select id="mp-opt-discuss" aria-label="Tiempo de discusión">' +
       [30,60,90,120].map(function(v){ return '<option value="' + v + '"' + (s.discuss === v ? " selected" : "") + '>' + (v === 60 ? "1 min" : v === 90 ? "1 min 30 s" : v === 120 ? "2 min" : v + " s") + '</option>'; }).join("") + '</select></div>' +
-      '<div class="opt"><span><span class="opt-t">🗳️ Tiempo por voto</span><span class="opt-d">Segundos para votar; si se agotan, voto en blanco.</span></span>' +
+      '<div class="opt"><span><span class="opt-t">🗳️ Tiempo por voto</span><span class="opt-d">Segundos para votar; si se agotan, voto en blanco. Tope por pantalla: 1 minuto.</span></span>' +
       '<select id="mp-opt-vote" aria-label="Tiempo por voto">' +
       [10,15,20,30].map(function(v){ return '<option value="' + v + '"' + (s.vote === v ? " selected" : "") + '>' + v + ' s</option>'; }).join("") + '</select></div>' +
       '</div><p class="lead" style="margin-top:10px; font-size:.88rem">La música, los efectos y la voz del narrador se controlan con los botones de abajo a la derecha de esta tablet.</p></div>';
     var lobbyIntro = H.portable
       ? '<p class="lead">📱 <strong style="color:var(--ink)">Partida portable:</strong> esta sala vive en <strong style="color:var(--ink)">tu móvil</strong>, que es el tablero y también tu pantalla de jugador (abajo tienes las pestañas «🎲 Juego / 🙋 Mi turno»). Enseña esta pantalla a los demás jugadores para que se unan: <strong style="color:var(--ink)">escaneando el QR</strong> o escribiendo el código de la sala.</p>' +
-        '<p class="lead">👑 Tú eres el <strong style="color:var(--ink)">jugador 1 y el anfitrión</strong>: ya estás dentro de la sala desde este mismo móvil. Desde aquí ajustas las opciones y empiezas la partida; durante el juego, en tu pestaña «🙋 Mi turno» tendrás también el botón «▶ Seguir» y la pausa. Y si una fase de espera se atasca, <strong style="color:var(--ink)">a los 2 minutos avanza sola</strong>.</p>'
+        '<p class="lead">👑 Tú eres el <strong style="color:var(--ink)">jugador 1 y el anfitrión</strong>: ya estás dentro de la sala desde este mismo móvil. Desde aquí ajustas las opciones y empiezas la partida; durante el juego, en tu pestaña «🙋 Mi turno» tendrás también el botón «▶ Seguir» y la pausa. Y si una fase de espera se atasca, <strong style="color:var(--ink)">al minuto avanza sola</strong>, con la cuenta atrás visible para todos.</p>'
       : '<p class="lead">Cada jugador se une desde su propio móvil: <strong style="color:var(--ink)">escaneando el QR</strong> o escribiendo el código de la sala.</p>' +
-        '<p class="lead">👑 El <strong style="color:var(--ink)">primer jugador en unirse</strong> será el <strong style="color:var(--ink)">anfitrión móvil</strong>: en su teléfono tendrá el botón «▶ Seguir» para avanzar la partida sin tocar la tablet. Y si una fase de espera se atasca, <strong style="color:var(--ink)">a los 2 minutos avanza sola</strong>.</p>';
+        '<p class="lead">👑 El <strong style="color:var(--ink)">primer jugador en unirse</strong> será el <strong style="color:var(--ink)">anfitrión móvil</strong>: en su teléfono tendrá el botón «▶ Seguir» para avanzar la partida sin tocar la tablet. Y si una fase de espera se atasca, <strong style="color:var(--ink)">al minuto avanza sola</strong>, con la cuenta atrás visible para todos.</p>';
     var lobbyOutro = H.portable
       ? '<p class="lead center" style="margin-top:10px">Cada jugador verá <strong style="color:var(--ink)">todo el juego público en su propio móvil</strong>, en su pestaña «🎲 Juego»; lo secreto (rol, cartas, voto) solo en su «🙋 Mi turno». Cuando estéis todos, de 3 a 8, empieza la partida desde este móvil.</p>'
       : '<p class="lead center" style="margin-top:10px">La tablet se queda aquí, en el centro: es el tablero. Todo lo secreto (rol, cartas, voto) lo verá cada uno solo en su móvil. Cuando estéis todos, de 3 a 8, empieza la partida.</p>';
@@ -4476,7 +5061,8 @@
      ["mp-opt-vidente","vidente"],["mp-opt-intensidad","intensidad"],
      ["mp-opt-stats","stats"],["mp-opt-resumen","resumen"],
      ["mp-opt-equipos","equipos"],["mp-opt-susto","susto"],
-     ["mp-opt-fantasma","fantasma"],["mp-opt-especiales","especiales"]].forEach(function(pair){
+     ["mp-opt-fantasma","fantasma"],["mp-opt-especiales","especiales"],
+     ["mp-opt-equilibrio3","equilibrio3"]].forEach(function(pair){
       var el = $(pair[0]);
       if (el) el.addEventListener("change", function(){ if (H) H.settings[pair[1]] = el.checked; });
     });
@@ -4488,7 +5074,10 @@
     if (vEl) vEl.addEventListener("change", function(){ if (H) H.settings.vote = parseInt(vEl.value, 10) || 20; });
   }
   function closeHost(){
-    stopMpTimer(); stopMpVoteTimer(); hStopWaitLoop();
+    /* Cerrar la sala en plena partida = abandonar: se borra la copia
+       de reanudar. Cancelar una sala aún en espera no la toca. */
+    if (H && H.phase !== "lobby" && H.phase !== "creating" && H.phase !== "error") hClearResume();
+    stopMpTimer(); stopMpVoteTimer(); hStopWaitLoop(); hPaintWait(null);
     var pov = $("pause-overlay"); if (pov) pov.style.display = "none";
     var gpb = $("btn-pause-game"); if (gpb) gpb.style.display = "none";
     if (H && H.heartbeat){ clearInterval(H.heartbeat); H.heartbeat = null; }
@@ -4501,6 +5090,7 @@
        desaparece con la sala y las pestañas se apagan. */
     if (PT.hostDevice){ if (typeof C !== "undefined" && C && C.local) C = null; ptReset(); }
     goHome();
+    paintResumeBox();
   }
 
   function wireHostConn(conn){
@@ -4557,6 +5147,7 @@
       if (returning._grace){ clearTimeout(returning._grace); returning._grace = null; }
       returning.conn = conn;
       returning.connected = true;
+      returning.local = !!conn._local;
       if (avatarId) returning.avatar = avatarId;
       send(conn, { type:"welcome", id: returning.id, code: H.code, name: returning.name, avatar: returning.avatar, isHost: returning.id === H.hostId, portable: !!H.portable });
       if (navigator.vibrate) navigator.vibrate(30);
@@ -4565,7 +5156,12 @@
       /* Portable: el móvil que vuelve también recupera el tablero
          público tal y como está ahora en el anfitrión. */
       if (H.portable && !returning.local) send(conn, hBoardSnapshot());
-      if (H.phase === "lobby") paintLobby(); else hostRefresh();
+      if (H.resumedLobby) paintResumeLobby();
+      else if (H.phase === "lobby") paintLobby(); else hostRefresh();
+      return;
+    }
+    if (H.resumedLobby){
+      send(conn, { type:"error", msg:"Esta es una partida reanudada: entra con el mismo nombre que tenías en la partida para recuperar tu silla." });
       return;
     }
     if (H.phase !== "lobby"){
@@ -4600,6 +5196,13 @@
      pantalla privada según la fase en la que esté la partida. */
   function hostResyncPlayer(p){
     if (!H || !p) return;
+    if (H.resumedLobby){
+      var othersR = H.players.filter(function(x){ return x.role === "poseido" && x !== p; }).map(function(x){ return hPlayerLabel(x); });
+      send(p.conn, { type:"role", role: p.role, allies: p.role === "poseido" ? othersR : [],
+                     reflejo: !!p.reflejo, linternaMax: p.linternaMax || 1,
+                     seer: !!p.vidente, seerKnows: p.vidente && H.seerKnows ? hNameToLabel(H.seerKnows.known) : null });
+      return;
+    }
     var r = RITUALS[(H.round - 1) % RITUALS.length];
     /* Tablero público de la ronda en curso: se reenvía para que el
        móvil lo recupere y lo siga mostrando en pistas, discusión y
@@ -4682,6 +5285,8 @@
     } else {
       send(p.conn, { type:"notice", emoji:"✅", title:"Conexión recuperada", text:"Estás de vuelta en la partida. Mira la tablet: tu móvil te avisará cuando sea tu turno." });
     }
+    var leftR = hWaitLeftNow();
+    send(p.conn, { type:"waitTick", left: leftR, waiting: hWaitingNames() });
     /* Si la partida está en pausa, el móvil recuperado también queda
        pausado, con la capa de pausa y los segundos congelados. */
     if (H.paused) send(p.conn, { type:"paused", paused: true });
@@ -4691,6 +5296,7 @@
     var p = hPlayerByConn(conn);
     if (!p || !p.connected) return;
     p.connected = false;
+    if (H.resumedLobby){ paintResumeLobby(); return; }
     if (H.phase === "lobby"){
       H.players = H.players.filter(function(x){ return x !== p; });
       if (H.hostId === p.id) H.hostId = H.players.length ? H.players[0].id : null;
@@ -4713,7 +5319,8 @@
   }
   function hostCheckPending(){
     if (!H || H.paused || Object.keys(H.pending).length > 0) return;
-    if (H.phase === "usecards") hostResolveUseActions();
+    if (H.phase === "roles") hostRoundIntro();
+    else if (H.phase === "usecards") hostResolveUseActions();
     else if (H.phase === "teamPropose"){ H.teamLeaderPos++; hostTeamPropose(); }
     else if (H.phase === "teamVote") hostResolveTeamVote();
     else if (H.phase === "mission") hostRevealMission();
@@ -4725,6 +5332,7 @@
   function hostStartGame(){
     var list = hConnected();
     if (list.length < 3) return;
+    hClearResume(); /* la copia de la partida anterior ya no vale */
     if (window.WAKE_LOCK_ON) window.WAKE_LOCK_ON();
     H.players = list;
     H.leagueAwarded = false;
@@ -4753,16 +5361,25 @@
     H.reflejoShieldId = null; H.pendingNotices = {}; H.useActions = []; H.useDone = null;
     H.voteVoters = 0; H.voteWeightTotal = 0; H.expRepeat = false;
     H.roundSabotaged = false; H.roundCards = null;
-    H.log = []; H.curSpied = {}; H.curVotes = []; H.prevSpied = {}; H.prevVotes = []; H.event = null;
+    H.log = []; H.history = []; H.curHistory = null; H.pendingSpecialHistory = []; H.curBlankVoters = [];
+    H.curSpied = {}; H.curVotes = []; H.prevSpied = {}; H.prevVotes = []; H.event = null;
     /* Nueva partida = nueva baraja de eventos, mezclada al azar por la
        tablet anfitriona (también en la revancha, que pasa por aquí).
        En las noches 2 y 3 no hay ronda de Paz. */
     H.eventDeck = hShuffledEventDeck(H.players.length, !(H.nights.active && nightN > 1));
     if (window.MUSIC_MOOD) window.MUSIC_MOOD(false);
-    H.players.forEach(function(p){ p.alive = true; p.ghost = false; p.linterna = true; p.amuleto = true; p.falsa = true; p.falsaUses = 1; p.espejo = true; p.vidente = false; p.protegido = false; p.stored = []; p.reflejo = false; p.role = "cazador"; p.stats = { correct: 0, received: 0, cast: 0, possPts: 0, sab: 0 }; });
+    H.players.forEach(function(p){ p.alive = true; p.ghost = false; p.linterna = true; p.linternaUses = 1; p.linternaMax = 1; p.amuleto = true; p.falsa = true; p.falsaUses = 1; p.espejo = true; p.vidente = false; p.protegido = false; p.stored = []; p.reflejo = false; p.role = "cazador"; p.stats = { correct: 0, received: 0, cast: 0, possPts: 0, sab: 0 }; });
     var idx = shuffle(H.players.map(function(_, i){ return i; }));
     var np = numPoss(H.players.length);
     for (var k = 0; k < np; k++) H.players[idx[k]].role = "poseido";
+    /* Equilibrio 3 jugadores (opcional, desactivado por defecto):
+       solo con exactamente 3, cada cazador recibe una segunda
+       Linterna espía (2 usos); el poseído sigue con 1. */
+    if (H.settings.equilibrio3 && H.players.length === 3){
+      H.players.forEach(function(p){
+        if (p.role === "cazador"){ p.linternaUses = 2; p.linternaMax = 2; p.linterna = true; }
+      });
+    }
     /* Noche 3: el poseído puede usar su Falsa Luz dos veces. */
     if (H.nights.active && nightN === 3) H.players.forEach(function(p){ if (p.role === "poseido") p.falsaUses = 2; });
     /* Vidente (mejora opcional, 6+ jugadores) */
@@ -4787,7 +5404,7 @@
       H.pending[p.id] = true;
       var others = H.players.filter(function(x){ return x.role === "poseido" && x !== p; }).map(function(x){ return hPlayerLabel(x); });
       send(p.conn, { type:"role", role: p.role, allies: p.role === "poseido" ? others : [],
-                     reflejo: !!p.reflejo,
+                     reflejo: !!p.reflejo, linternaMax: p.linternaMax || 1,
                      seer: !!p.vidente, seerKnows: p.vidente && H.seerKnows ? hNameToLabel(H.seerKnows.known) : null });
     });
     hostShow({ score: true, emoji:"🔮", title:"Roles repartidos",
@@ -4801,10 +5418,17 @@
        nueva, cualquier protección que quedara de la anterior se desvanece. */
     if (H) H.players.forEach(function(p){ p.protegido = false; });
     H.teamMembers = null; H.teamForced = false; H.teamRejects = 0;
-    H.prevSpied = H.curSpied; H.prevVotes = H.curVotes;
+    /* Ronda reanudada tras recargar el anfitrión: se restaura el
+       inicio de la ronda tal cual estaba guardado (prevSpied/prevVotes
+       del espejo, evento y cartas ya repartidas no se tocan). */
+    var resuming = !!H._resumingRound;
+    H._resumingRound = false;
+    if (!resuming){
+      H.prevSpied = H.curSpied; H.prevVotes = H.curVotes;
+    }
     H.curSpied = {}; H.curVotes = [];
     if (!H.eventDeck || !H.eventDeck.length) H.eventDeck = hShuffledEventDeck(H.players.length);
-    H.event = H.settings.eventos ? hEventForRound(H.round) : null;
+    if (!resuming) H.event = H.settings.eventos ? hEventForRound(H.round) : null;
     /* Cartas especiales: se entregan las cartas programadas para
        esta ronda en el plan secreto de la partida (todas salen en la
        ronda 1, al empezar la partida; ver hPlanSpecials). Todas se
@@ -4817,8 +5441,8 @@
     H.blessingActiveId = null;
     H.curseId = null; /* la maldición activa solo dura su ronda */
     H.reflejoShieldId = null;
-    var dealtSpecialsH = hDealSpecialsForRound();
-    H.roundStartSpecial = hSnapshotSpecials();
+    var dealtSpecialsH = resuming ? [] : hDealSpecialsForRound();
+    if (!resuming) H.roundStartSpecial = hSnapshotSpecials();
     /* Aviso privado a quien recibe una carta esta ronda, con la
        explicación breve de qué hace y cómo se usa: es de un solo uso
        y se puede guardar para cualquier ronda. */
@@ -4848,6 +5472,8 @@
            (H.settings.equipos ? '<p class="lead">👥 <strong>Equipos activados:</strong> antes de las cartas, el líder de esta ronda propondrá un equipo desde su móvil y todos votaréis si se acepta. Solo el equipo jugará carta.</p>' : ""),
       btnLabel:"Comenzar el ritual →", onMain: hostBeginMissionEntry, btn2Label:"Cerrar la sala", onSecond: closeHost });
     if (window.ENHANCE_EVENT_ART) window.ENHANCE_EVENT_ART(document);
+    /* Copia para reanudar: estado al inicio de esta ronda. */
+    hSaveResume();
   }
   function hEventArtHTML(ev){
     try { return window.EVENT_ART_HTML ? window.EVENT_ART_HTML(ev) : ""; }
@@ -5007,8 +5633,8 @@
      bandeja privada: puede usar UNA carta (con objetivo si lo pide)
      o pasar. Las acciones se recogen y se resuelven en ORDEN
      ALEATORIO al cerrar la ventana, como en el modo tablet. La fase
-     no se puede forzar a mano: la cierran las decisiones de todos
-     o el avance automático de 2 minutos (quien no decida, pasa).
+     la cierran las decisiones de todos, el «▶ Avanzar» del anfitrión
+     o el avance automático al minuto (quien no decida, pasa).
      Los afectados reciben sus avisos privados adjuntos al siguiente
      mensaje privado (la misión), sin tapar pantallas en curso. */
   function hUseCandidates(p){
@@ -5016,7 +5642,7 @@
   }
   function hostUseWindowPhase(done){
     var holders = hAlive().filter(function(p){ return p.stored && p.stored.length; });
-    if (!holders.length){ if (done) done(); return; }
+    if (!holders.length){ H.pendingSpecialHistory = []; if (done) done(); return; }
     H.phase = "usecards";
     H.useDone = done || null;
     H.useActions = [];
@@ -5029,14 +5655,15 @@
       if (holders.indexOf(p) === -1 && p.conn) send(p.conn, { type:"notice", emoji:"🎒", title:"Ventana de cartas guardadas", text:"Quien tenga cartas especiales guardadas está decidiendo en secreto si usa una antes del ritual… o la guarda para otra ronda. Nadie sabrá quién usa qué, ni contra quién." });
     });
     hostShow({ score: true, badge: "Ronda " + H.round + " de 5", emoji:"🎒", title:"Cartas guardadas",
-      body:'<p class="lead">Quien tenga cartas especiales guardadas está decidiendo <strong style="color:var(--ink)">en secreto en su móvil</strong> si usa una antes del ritual. La partida no avanzará hasta que todos decidan (o pasen 2 minutos).</p>' +
-           '<p class="event-line">🔒 <strong>Fase bloqueada:</strong> ni el anfitrión móvil ni esta tablet pueden forzarla mientras falte alguien por decidir.</p>',
+      body:'<p class="lead">Quien tenga cartas especiales guardadas está decidiendo <strong style="color:var(--ink)">en secreto en su móvil</strong> si usa una antes del ritual. Cuando todos decidan, seguimos; y si pasa <strong style="color:var(--ink)">1 minuto</strong>, quien falte contará como que pasa, sin usar su carta.</p>' +
+           '<p class="event-line">👑 El anfitrión puede pulsar <strong>«▶ Avanzar»</strong> para pasar antes, o <strong>«⏸ Pausar»</strong> para congelar la cuenta atrás.</p>',
       progress: rowsProgress(function(p){
         if (p.ghost) return "👻 Fantasma";
         if (!p.alive) return "👻 Fuera de la casa";
         if (holders.indexOf(p) === -1) return "⏳ Esperando la ventana";
         return H.pending[p.id] ? "🎒 Decidiendo…" : "✅ Ha decidido";
       }),
+      btnLabel:"▶ Avanzar (sin usar cartas quien falte)", onMain: function(){ hForceAdvance("host"); },
       btn2Label:"Cerrar la sala", onSecond: closeHost });
   }
   function hostHandleUseChoice(p, msg){
@@ -5061,6 +5688,10 @@
     if (!H || H.phase !== "usecards") return;
     var actions = shuffle((H.useActions || []).slice());
     H.useActions = [];
+    H.pendingSpecialHistory = actions.map(function(a){
+      return { player: hPlayerLabel(a.player), kind: a.kind,
+               target: a.target ? hPlayerLabel(a.target) : null };
+    });
     H.pending = {};
     actions.forEach(function(a){
       var p = a.player;
@@ -5149,6 +5780,7 @@
       body:'<p class="lead"><strong style="color:var(--ink)">' + esc(hPlayerLabel(leader)) + '</strong> es el líder de esta ronda y está eligiendo en su móvil un equipo de <strong style="color:var(--ink)">' + hTeamSize() + ' jugadores</strong> para el ritual. Cuando lo proponga, todos votaréis aprobar o rechazar.</p>' +
            (H.teamRejects ? '<p class="event-line">⚠️ Ya se han rechazado <strong>' + H.teamRejects + '</strong> propuesta(s). Al tercer rechazo, el equipo se aceptará a la fuerza y esa ronda nadie podrá usar poderes.</p>' : ""),
       progress: rowsProgress(function(p){ return p === leader ? "👑 Proponiendo equipo…" : "⏳ Esperando la propuesta"; }),
+      btnLabel:"▶ Avanzar (equipo por defecto)", onMain: function(){ hForceAdvance("host"); },
       btn2Label:"Cerrar la sala", onSecond: closeHost });
   }
   function hostHandleTeamProposal(p, msg){
@@ -5177,6 +5809,7 @@
         if (!p.alive) return "👻 Fuera de la casa";
         return H.pending[p.id] ? "⏳ Votando…" : "✅ Ha votado";
       }),
+      btnLabel:"▶ Avanzar (aprobado quien falte)", onMain: function(){ hForceAdvance("host"); },
       btn2Label:"Cerrar la sala", onSecond: closeHost });
   }
   function hostHandleTeamVote(p, msg){
@@ -5231,7 +5864,7 @@
     return {
       blessed: favor, curse: curse, apagon: apagon,
       stored: (p.stored || []).slice(), reflejo: !!p.reflejo,
-      linterna: !!(p.linterna && !linBlocked),
+      linterna: !!(p.linterna && !linBlocked), linternaUses: p.linternaUses || 0, linternaMax: p.linternaMax || 1,
       amuleto: !!(p.amuleto && !amuBlocked),
       espejo: !!(H.settings.espejo && p.espejo && H.round >= 2 && !espBlocked),
       falsa: !!(p.falsa && !falsaBlocked),
@@ -5247,7 +5880,7 @@
     var snap = { won: H.won, sabotaged: H.sabotaged, streak: H.streak,
                  finalVotePending: !!H.finalVotePending, logLen: H.log.length, players: {} };
     H.players.forEach(function(p){
-      snap.players[p.id] = { linterna: p.linterna, amuleto: p.amuleto, espejo: p.espejo,
+      snap.players[p.id] = { linterna: p.linterna, linternaUses: p.linternaUses, linternaMax: p.linternaMax, amuleto: p.amuleto, espejo: p.espejo,
         falsa: p.falsa, falsaUses: p.falsaUses, protegido: p.protegido, correct: p.stats.correct, received: p.stats.received,
         cast: p.stats.cast, possPts: p.stats.possPts, sab: p.stats.sab };
     });
@@ -5261,7 +5894,7 @@
     H.players.forEach(function(p){
       var s = snap.players[p.id];
       if (s){
-        p.linterna = s.linterna; p.amuleto = s.amuleto; p.espejo = s.espejo;
+        p.linterna = s.linterna; p.linternaUses = (typeof s.linternaUses === "number") ? s.linternaUses : (s.linterna ? 1 : 0); p.linternaMax = s.linternaMax || 1; p.amuleto = s.amuleto; p.espejo = s.espejo;
         p.falsa = s.falsa; p.falsaUses = (typeof s.falsaUses === "number") ? s.falsaUses : (s.falsa ? 1 : 0);
         p.protegido = s.protegido;
         p.stats.correct = s.correct; p.stats.received = s.received;
@@ -5301,7 +5934,7 @@
         H.pending[p.id] = true;
         var fl = hPowerFlags(p);
         send(p.conn, { type:"mission", ritual: r.name, round: H.round, role: p.role,
-                       linterna: fl.linterna, amuleto: fl.amuleto,
+                       linterna: fl.linterna, linternaUses: fl.linternaUses, linternaMax: fl.linternaMax, amuleto: fl.amuleto,
                        falsa: fl.falsa,
                        espejo: fl.espejo,
                        noPowers: fl.noPowers, apagon: fl.apagon,
@@ -5323,6 +5956,7 @@
         if (H.teamMembers && H.teamMembers.indexOf(p) === -1) return "👥 Fuera del equipo";
         return H.pending[p.id] ? "⏳ Eligiendo su carta…" : "✅ Carta aportada";
       }),
+      btnLabel:"▶ Avanzar (Luz quien falte)", onMain: function(){ hForceAdvance("host"); },
       btn2Label:"Cerrar la sala", onSecond: closeHost });
   }
   function hostHandleMissionChoice(p, msg){
@@ -5342,7 +5976,7 @@
     if (power === "linterna" && !fl2.linterna) power = null;
     if (power === "amuleto" && !fl2.amuleto) power = null;
     if (power === "espejo" && !fl2.espejo) power = null;
-    if (power === "linterna") p.linterna = false;
+    if (power === "linterna"){ p.linternaUses = Math.max(0, (p.linternaUses || 1) - 1); p.linterna = p.linternaUses > 0; }
     if (power === "amuleto"){ p.amuleto = false; p.protegido = true; }
     if (power === "espejo") p.espejo = false;
     if (card === "falsa"){ p.falsaUses = Math.max(0, (p.falsaUses || 1) - 1); if (p.falsaUses <= 0) p.falsa = false; }
@@ -5383,7 +6017,7 @@
       H.streak++;
       if (H.settings.recarga && H.streak >= 2){
         H.streak = 0; recharged = true;
-        H.players.forEach(function(p){ if (p.alive){ p.linterna = true; p.amuleto = true; } });
+        H.players.forEach(function(p){ if (p.alive){ p.linternaUses = p.linternaMax || 1; p.linterna = true; p.amuleto = true; } });
       }
     } else H.streak = 0;
     var rNameH = RITUALS[(H.round - 1) % RITUALS.length].name;
@@ -5393,6 +6027,16 @@
       (recharged ? " ¡Dos rituales seguidos: linternas y amuletos recargados!" : "") +
       (isThirdSabotage ? " ¡Tercer ritual saboteado! Última oportunidad: habrá discusión y votación; solo si el poseído sobrevive a esa votación ganará la partida." : ""));
     if (window.MUSIC_MOOD) window.MUSIC_MOOD(H.settings.intensidad && H.sabotaged > H.won);
+    /* Repetición final: quién jugó cada carta (incluida la Falsa Luz),
+       qué poder activó cada uno y las acciones especiales. Solo se
+       muestra al terminar la partida, en el tablero final. */
+    H.curHistory = { round: H.round, ritual: rNameH,
+      event: H.event ? H.event.name : null, success: success, annulled: false,
+      cards: raw.map(function(v){ return { player: hPlayerLabel(v.player), card: v.card, power: v.power || null }; }),
+      specials: (H.pendingSpecialHistory || []).slice(),
+      votes: [], blanks: [], blankWeight: 0, expelled: null, outcome: "" };
+    (H.history = H.history || []).push(H.curHistory);
+    H.pendingSpecialHistory = [];
     sfx(success ? "success" : (falsas > 0 && shadows === 0 ? "ghost" : "fail"));
     narr(success
       ? "El ritual ha triunfado. Todas las velas arden… por ahora."
@@ -5402,6 +6046,10 @@
           ? "El ritual ha fracasado… y no hay ni una sola sombra a la vista. Alguien ha jugado la Falsa Luz."
           : "El ritual ha fracasado. " + shadows + (shadows === 1 ? " sombra" : " sombras") + " entre las cartas. El poseído ha actuado.",
       success ? 8 : isThirdSabotage ? 21 : (falsas > 0 && shadows === 0) ? 11 : (shadows === 1 ? 9 : 10));
+    /* Hueco de narrador 30: la Falsa Luz aparece en el tablero. Va en
+       la cola tras el anuncio del ritual; si el archivo aún no
+       existe, este momento queda en silencio. */
+    if (falsas > 0) narr("Mirad el tablero: entre las cartas ha aparecido la Falsa Luz. Alguien ha saboteado el ritual sin mostrar una sombra…", 30);
     H.spyQueue = [];
     var hSpyTimes = (H.event && H.event.id === "luna") ? 2 : 1;
     raw.forEach(function(v){
@@ -5455,15 +6103,15 @@
     });
     hostShow({ score: true, emoji:"🔦", title:"Pistas de linterna",
       body:'<p class="lead">Quien encendió su linterna está eligiendo <strong style="color:var(--ink)">a quién espiar</strong> en su móvil y leyendo su pista. Los demás, a esperar… y a vigilar caras.</p>' +
-           '<p class="event-line">🔒 <strong>Fase bloqueada:</strong> la partida no avanzará hasta que <strong>todas las pistas estén confirmadas</strong> en los móviles (ni el anfitrión móvil ni esta tablet pueden forzarla). Si pasan <strong>2 minutos</strong> desde que empezó la fase, avanzará sola, con cuenta atrás visible en el último minuto.</p>',
+           '<p class="event-line">🔦 Cuando <strong>todas las pistas estén confirmadas</strong> en los móviles, seguimos. Si pasa <strong>1 minuto</strong>, las pistas sin confirmar se dan por vistas y la partida avanza sola; el anfitrión también puede pulsar <strong>«▶ Avanzar»</strong> antes, o <strong>«⏸ Pausar»</strong> para congelar la cuenta atrás.</p>',
       /* Solo se muestra CUÁNTAS pistas faltan, nunca quién tiene la
          linterna: el progreso es una única fila genérica. */
       progress: function(){
         var n = Object.keys(H.pending).length;
         return '<div class="mp-row"><span>🔦 Pistas de linterna</span><span class="st">' + (n > 0 ? "Quedan " + n + (n === 1 ? " pista" : " pistas") + " por confirmar" : "✅ Todas confirmadas") + '</span></div>';
       },
-      btnLabel:"🔦 Esperando pistas…", btnDisabled: true,
-      onMain: function(){ if (H && H.phase === "spy" && Object.keys(H.pending).length === 0) proceedAfterMission(); },
+      btnLabel:"▶ Avanzar (pistas por vistas)", btnDisabled: false,
+      onMain: function(){ hForceAdvance("host"); },
       btn2Label:"Cerrar la sala", onSecond: closeHost });
   }
   function proceedAfterMission(){
@@ -5571,6 +6219,7 @@
         Object.keys(H.pending).forEach(function(id){
           var pl = null; H.players.forEach(function(x){ if (x.id === id) pl = x; });
           H.blankVotes = (H.blankVotes || 0) + hVoteWeight(pl);
+          if (pl) (H.curBlankVoters = H.curBlankVoters || []).push(hPlayerLabel(pl));
         });
         H.pending = {};
         if (navigator.vibrate) navigator.vibrate([80,40,80]);
@@ -5585,8 +6234,10 @@
     H.phase = "vote";
     H.voteTally = {};
     H.blankVotes = 0;
+    H.curBlankVoters = [];
     H.pending = {};
     H.voteTotal = hEffVote();
+    mpVoteLeft = H.voteTotal; /* la cuenta atrás nace ya con su tiempo (tope 60 s) */
     /* Votan los vivos Y los fantasmas (peso 0,5). La mayoría de
        blancos se calcula por PESO total de voto. Los candidatos a
        expulsar son solo los vivos: un fantasma no puede salir dos veces. */
@@ -5606,6 +6257,7 @@
         if (!p.alive) return "👻 Fuera de la casa";
         return H.pending[p.id] ? "⏳ Pensando su voto…" : "✅ Ha votado";
       }),
+      btnLabel:"▶ Avanzar (voto en blanco quien falte)", onMain: function(){ hForceAdvance("host"); },
       btn2Label:"Cerrar la sala", onSecond: closeHost });
     hostStartVoteTimer();
   }
@@ -5668,6 +6320,7 @@
   function hostHandleVoteBlank(p){
     if (!H || H.phase !== "vote" || !H.pending[p.id]) return;
     H.blankVotes = (H.blankVotes || 0) + hVoteWeight(p);
+    (H.curBlankVoters = H.curBlankVoters || []).push(hPlayerLabel(p));
     delete H.pending[p.id];
     hostRefresh();
     hostCheckPending();
@@ -5693,6 +6346,13 @@
        rama va ANTES de expulsar a nadie y de tocar finalVotePending. */
     var votersH = H.voteWeightTotal || hAlive().length;
     if ((H.blankVotes || 0) * 2 > votersH){
+      if (H.curHistory){
+        H.curHistory.annulled = true;
+        H.curHistory.votes = (H.curVotes || []).map(function(v){ return { voter: hNameToLabel(v.voter), target: hNameToLabel(v.target) }; });
+        H.curHistory.blanks = (H.curBlankVoters || []).slice();
+        H.curHistory.blankWeight = H.blankVotes || 0;
+        H.curHistory.outcome = "Mayoría de votos en blanco: nadie fue expulsado y la ronda se repitió (intento anulado).";
+      }
       H.expRepeat = true; /* «Seguir» en esta pantalla = repetir la ronda */
       var tallyB = (entries.length ? entries.map(function(e){
         return '<div class="row"><span>' + esc(hPlayerLabel(e.player)) + '</span><span>' + hFmtW(e.votes) + (e.votes === 1 ? " voto" : " votos") + '</span></div>';
@@ -5736,6 +6396,16 @@
           ? expelled.name + " expulsado/a (era " + (expelled.role === "poseido" ? "el poseído" : "cazador/a inocente") + ")" + (becameGhostH ? " y ahora es un fantasma: seguirá discutiendo y votando con peso 0,5." : ".")
           : "sin expulsión, todos los votos en blanco."));
     H.players.forEach(function(p){ p.protegido = false; });
+    if (H.curHistory){
+      H.curHistory.votes = (H.curVotes || []).map(function(v){ return { voter: hNameToLabel(v.voter), target: hNameToLabel(v.target) }; });
+      H.curHistory.blanks = (H.curBlankVoters || []).slice();
+      H.curHistory.blankWeight = H.blankVotes || 0;
+      H.curHistory.expelled = (expelled && !savedByAmulet) ? hPlayerLabel(expelled) : null;
+      H.curHistory.outcome = tie ? "Empate: nadie salió de la casa."
+        : savedByAmulet ? hPlayerLabel(expelled) + " era el más votado, pero su Amuleto le salvó: nadie salió."
+        : expelled ? hPlayerLabel(expelled) + " fue expulsado/a (era " + (expelled.role === "poseido" ? "el poseído" : "cazador/a inocente") + ")" + (becameGhostH ? " y se quedó como fantasma." : ".")
+        : "Sin expulsión: todos los votos fueron en blanco.";
+    }
     var tally = (entries.map(function(e){
       return '<div class="row' + (expelled && e.player === expelled ? " top" : "") + '"><span>' + esc(hPlayerLabel(e.player)) + '</span><span>' + hFmtW(e.votes) + (e.votes === 1 ? " voto" : " votos") + '</span></div>';
     }).join("") || '<div class="row"><span>Sin votos contra nadie</span><span>—</span></div>') +
@@ -5831,6 +6501,7 @@
   function hostGameOver(){
     stopMpTimer(); stopMpVoteTimer();
     H.phase = "over";
+    hClearResume(); /* partida terminada: ya no hay nada que reanudar */
     var win = H.endReason === "rituals" || H.endReason === "expelled";
     sfx(win ? "win" : "lose");
     var possessedNames = H.players.filter(function(p){ return p.role === "poseido"; }).map(function(p){ return hPlayerLabel(p); }).join(" y ");
@@ -5873,8 +6544,9 @@
     }).join("");
     var statsHTML = H.settings.stats
       ? '<h3 style="text-align:left; margin-top:18px">🏅 Estadísticas de la partida</h3><div class="stats-list">' + hStatsRows() + '</div>' : "";
-    var summaryHTML = (H.settings.resumen && H.log.length)
-      ? '<h3 style="text-align:left; margin-top:18px">📜 Así fue la partida</h3><ol class="summary-list">' +
+    var summaryHTML = (H.settings.resumen && (H.log.length || (H.history && H.history.length)))
+      ? (window.REPLAY_HTML ? window.REPLAY_HTML(H.history) : "") +
+        '<h3 style="text-align:left; margin-top:18px">📜 Resumen ronda a ronda</h3><ol class="summary-list">' +
         H.log.map(function(l){ return "<li>" + esc(l) + "</li>"; }).join("") + "</ol>" : "";
     var leagueTitleH = nightsOn
       ? (isFinalNight ? "🏆 Tres noches · clasificación final de la casa" : "🏆 Tres noches · clasificación tras la noche " + nightN)
@@ -5952,19 +6624,23 @@
     el.innerHTML = w.length ? "⏳ Todavía se espera la carta de: <strong style='color:var(--ink)'>" + esc(w.join(", ")) + "</strong>." : "";
   }
   /* ---------- Barra del anfitrión móvil (persistente sobre las
-     pantallas del jugador): muestra a quién se está esperando, la
-     cuenta atrás del avance automático en su último minuto y, solo en
-     el móvil del anfitrión 👑, el botón «▶ Seguir». Vive fuera de
-     cl-body/cl-actions para que clShow no la borre al cambiar de
-     pantalla. ---------- */
+     pantallas del jugador): muestra a quién se está esperando y la
+     cuenta atrás discreta «Siguiente pantalla en 0:xx» a TODOS los
+     jugadores desde el primer segundo (ninguna pantalla espera más
+     de 1 minuto), y solo en el móvil del anfitrión 👑 los botones
+     «▶ Seguir» y «⏸ Pausa». Vive fuera de cl-body/cl-actions para
+     que clShow no la borre al cambiar de pantalla. En la sala de
+     espera y en la pantalla final no hay cuenta atrás ni pausa. */
   function clPaintHostBar(){
     var bar = $("cl-hostbar");
     if (!bar) return;
     var hc = C ? C.hostCtrl : null;
     var left = C ? C.waitLeft : null;
+    var inGame = !!(hc && hc.gamePhase && hc.gamePhase !== "lobby" &&
+                    hc.gamePhase !== "creating" && hc.gamePhase !== "over" && hc.gamePhase !== "error");
     var showBtn = !!(hc && hc.isHost && hc.canAdvance);
     var showCount = (typeof left === "number" && left <= 60 && left > 0);
-    var showPause = !!(hc && hc.isHost);
+    var showPause = !!(hc && hc.isHost && inGame);
     var prow = $("cl-pause-btnrow");
     if (prow){
       prow.style.display = showPause ? "" : "none";
@@ -5981,12 +6657,13 @@
       ? (w.length
           ? "Esperando a: <strong>" + esc(w.join(", ")) + "</strong>" + (hc.phaseLabel ? " (" + esc(hc.phaseLabel) + ")" : "") + ". Si alguien se despista, pulsa «Seguir»: la partida avanzará con los valores por defecto (carta de Luz, voto en blanco…)."
           : "La tablet está esperando para continuar" + (hc.phaseLabel ? " (" + esc(hc.phaseLabel) + ")" : "") + ". Pulsa «Seguir» y avanzará igual que si lo pulsaras en la tablet, sin levantarte.")
-      : (w.length ? "Esperando a: " + esc(w.join(", ")) : "");
+      : (w.length ? "Esperando a: " + esc(w.join(", ")) + (hc && hc.phaseLabel ? " (" + esc(hc.phaseLabel) + ")" : "") : "");
     $("cl-host-btnrow").style.display = showBtn ? "" : "none";
+    $("cl-help-btnrow").style.display = inGame ? "" : "none";
     var al = $("cl-auto-line");
     if (showCount){
       al.style.display = "block";
-      al.innerHTML = "⏳ Avance automático en <strong>" + hFmtSecs(left) + "</strong>: si nadie confirma, la partida seguirá sola.";
+      al.innerHTML = "⏳ <strong>Siguiente pantalla en " + hFmtSecs(left) + "</strong>: si nadie confirma, la partida seguirá sola con los valores por defecto.";
     } else al.style.display = "none";
     clPaintSentWaiting(); /* si está la pantalla de «Carta enviada», su lista de espera se refresca */
   }
@@ -6270,12 +6947,20 @@
       /* La tablet dice quién es el anfitrión móvil, si la partida está
          esperando y a quién: se pinta la barra persistente. */
       C.hostCtrl = { isHost: !!msg.isHost, hostName: msg.hostName || "", canAdvance: !!msg.canAdvance,
+                     gamePhase: msg.gamePhase || msg.phase || "",
                      phaseLabel: msg.phaseLabel || "", waiting: msg.waiting || [] };
       clPaintHostBar();
     } else if (msg.type === "waitTick"){
-      /* Cuenta atrás del avance automático (último minuto). */
+      /* Cuenta atrás de 1 minuto por pantalla, para todos los móviles. */
       C.waitLeft = (typeof msg.left === "number") ? msg.left : null;
       if (msg.waiting) C.waitWaiting = msg.waiting;
+      var bwWait = $("cl-board-wait");
+      if (bwWait){
+        if (typeof msg.left === "number" && msg.left > 0){
+          bwWait.style.display = "block";
+          bwWait.innerHTML = "⏳ <strong>Siguiente pantalla en " + hFmtSecs(msg.left) + "</strong>: si nadie confirma, la partida seguirá sola con los valores por defecto.";
+        } else { bwWait.style.display = "none"; bwWait.innerHTML = ""; }
+      }
       clPaintHostBar();
     } else if (msg.type === "paused"){
       /* Pausa del anfitrión: capa de pausa sobre todo el móvil y
@@ -6374,7 +7059,8 @@
       '<div class="rc-body"><h3 class="role-name ' + (possessed ? "possessed" : "hunter") + '">' + (possessed ? "¡Estás poseído!" : "Eres cazador/a") + '</h3>' +
       '<p>' + (possessed
         ? "Un espíritu travieso vive dentro de ti. En cada ritual podrás jugar la carta de <strong>Sombra</strong> para sabotearlo, y una sola vez tu <strong>Falsa Luz</strong>: sabotea igual que una Sombra y al revelarse se verá en el tablero como Falsa Luz, mezclada y sin nombres. También tienes tu 🔦 Linterna espía y tu 🧿 Amuleto. Disimula y acusa a otros."
-        : "Tu misión es proteger la casa aportando <strong>Luz</strong> a los rituales. Una vez por partida puedes espiar con tu 🔦 <strong>Linterna</strong> la carta de otro jugador, y otra vez salvarte con tu 🧿 <strong>Amuleto</strong> si van a expulsarte. Observa bien: uno de ellos miente…") + '</p>' + allies + '</div></div>';
+        : "Tu misión es proteger la casa aportando <strong>Luz</strong> a los rituales. Una vez por partida puedes espiar con tu 🔦 <strong>Linterna</strong> la carta de otro jugador, y otra vez salvarte con tu 🧿 <strong>Amuleto</strong> si van a expulsarte. Observa bien: uno de ellos miente…" +
+          ((msg.linternaMax || 1) > 1 ? "<br><br>⚖️ <strong>Equilibrio a 3 jugadores:</strong> tienes una <strong>segunda Linterna espía</strong> (2 usos en total), porque sois pocos contra el espíritu." : "")) + '</p>' + allies + '</div></div>';
     clShow("🔮", "Tu rol secreto", body,
       '<div class="btnrow"><button class="btn" id="cl-role-ok">🙈 Lo he memorizado</button></div>', true);
     /* PRIVACIDAD: la MISMA vibración para todos los roles. Antes el
@@ -6559,7 +7245,7 @@
     var body = hRoundMedia(rn, msg.ritual, rit ? rit.emoji : "", true) +
       '<p class="lead">Ritual: <strong style="color:var(--ink)">' + esc(msg.ritual) + '</strong>. Si quieres, activa <strong style="color:var(--ink)">un poder</strong> (1 uso por partida cada uno) y después elige tu carta. Nadie más ve esta pantalla.</p>' + evBanner +
       '<div class="powers" id="cl-powers">' +
-        '<button class="power-toggle" data-power="linterna"' + (msg.linterna ? "" : " disabled") + '>' + hPowerArtImg("linterna") + '<span><span class="pt">Linterna espía' + (msg.linterna ? (msg.eventId === "luna" ? " · 🌕 Luna llena: espiarás a DOS" : "") : linReason) + '</span><span class="pd">' + (msg.eventId === "luna" ? "Luna llena: al acabar el ritual podrás espiar a DOS jugadores, uno tras otro." : "Al acabar el ritual, elegirás a qué jugador espiar y verás en secreto la carta que jugó.") + '</span></span></button>' +
+        '<button class="power-toggle" data-power="linterna"' + (msg.linterna ? "" : " disabled") + '>' + hPowerArtImg("linterna") + '<span><span class="pt">Linterna espía' + (msg.linterna ? ((msg.eventId === "luna" ? " · 🌕 Luna llena: espiarás a DOS" : "") + ((msg.linternaMax || 1) > 1 ? " · ⚖️ te quedan " + (msg.linternaUses || 0) + " linternas" : "")) : linReason) + '</span><span class="pd">' + (msg.eventId === "luna" ? "Luna llena: al acabar el ritual podrás espiar a DOS jugadores, uno tras otro." : "Al acabar el ritual, elegirás a qué jugador espiar y verás en secreto la carta que jugó.") + '</span></span></button>' +
         '<button class="power-toggle" data-power="amuleto"' + (msg.amuleto ? "" : " disabled") + '>' + hPowerArtImg("amuleto") + '<span><span class="pt">Amuleto protector' + (msg.amuleto ? "" : amuReason) + '</span><span class="pd">Si en la expulsión de esta ronda eres el más votado, te salva y no sale nadie. Solo dura esta ronda: si no hay expulsión, lo pierdes.</span></span></button>' +
         (msg.espejo !== undefined ? '<button class="power-toggle" data-power="espejo"' + (msg.espejo ? "" : " disabled") + '>' + hPowerArtImg("espejo") + '<span><span class="pt">Espejo retrovisor' + (msg.espejo ? "" : msg.curse ? " · te han maldecido ☠️" : msg.eventId === "apagon" ? " · bloqueado por el Apagón 🌑" : " · no disponible") + '</span><span class="pd">Al jugar tu carta verás en secreto quién te espió y quién votó contra ti en la ronda anterior.</span></span></button>' : "") +
       '</div>' +
@@ -6762,6 +7448,10 @@
       clWaiting("🤍", "Voto en blanco enviado", "Tu voto cuenta como en blanco. Si los blancos sois mayoría, nadie será expulsado y la ronda se repetirá. Mira la tablet para ver el resultado…");
     });
   }
+
+  /* Al abrir el juego, si este aparato guardó una partida a medias
+     como anfitrión, ofrecer reanudarla en la pantalla de inicio. */
+  paintResumeBox();
 
   /* Si el enlace trae ?sala=CODIGO (el QR de la tablet), abrir directamente
      la pantalla de unión con el código ya rellenado: solo falta el nombre. */
